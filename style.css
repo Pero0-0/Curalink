@@ -1,0 +1,2005 @@
+/* Cure Link - Premium Futuristic Medical Design System */
+
+:root {
+    --primary: #66F2C1;
+    /* Hybrid Mint Green */
+    --primary-rgb: 102, 242, 193;
+    --secondary: #00C8FF;
+    /* Hybrid Cyan */
+    --secondary-rgb: 0, 200, 255;
+    --accent: #66F2C1;
+    --bg-dark: #0B0F14;
+    /* Slate Black Console Main */
+    --bg-darker: #06090D;
+    /* Slate Black Sidebar */
+    --text-main: #f3f4f6;
+    /* sterile soft medical gray/white */
+    --text-dim: #9ca3af;
+    /* soft steel silver */
+    --glass: rgba(16, 22, 31, 0.75);
+    /* Console Glass Card Background */
+    --glass-heavy: rgba(6, 9, 13, 0.95);
+    --glass-border: rgba(0, 200, 255, 0.12);
+    --danger: #FF375F;
+    /* iOS-style premium surgical red/pink */
+    --success: #30D158;
+    /* iOS-style vibrant green */
+    --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 0 20px rgba(102, 242, 193, 0.05);
+    --transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Base Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+    /* Firefox scrollbars */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(102, 242, 193, 0.25) rgba(11, 15, 20, 0.4);
+}
+
+/* Custom Scrollbars Webkit */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(11, 15, 20, 0.4);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(102, 242, 193, 0.25);
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #66F2C1;
+    box-shadow: 0 0 10px rgba(102, 242, 193, 0.4);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+.logo {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: var(--transition);
+}
+
+ul {
+    list-style: none;
+}
+
+.container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    transition: max-width 0.3s ease;
+}
+
+@media (min-width: 1600px) {
+    .container {
+        max-width: 1560px;
+    }
+}
+
+.grid {
+    display: grid;
+    gap: 2rem;
+}
+
+section {
+    padding: 120px 0;
+    position: relative;
+}
+
+/* Glassmorphism Utility */
+.glass {
+    background: var(--glass);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+}
+
+.glass:hover {
+    border-color: rgba(0, 217, 255, 0.35);
+    background: var(--glass-heavy);
+    box-shadow: 0 20px 60px rgba(0, 217, 255, 0.1), inset 0 0 30px rgba(0, 217, 255, 0.08);
+}
+
+/* Background Cyber Grid & Mesh */
+.bg-mesh {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -5;
+    background:
+        radial-gradient(circle at 15% 15%, rgba(0, 217, 255, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(10, 38, 71, 0.8) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(2, 6, 15, 0.95) 0%, #02060f 100%);
+}
+
+.bg-grid {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -4;
+    background-image:
+        linear-gradient(rgba(0, 217, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 217, 255, 0.02) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+
+
+/* Global ECG and 3D Background Canvases */
+#global-3d-bg,
+#ecg-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -3; /* Sit behind HTML elements and vignette */
+    pointer-events: none;
+}
+
+.bg-particles {
+    display: none; /* Deactivated placeholder in favor of high-performance Three.js particles */
+}
+
+/* Three.js Canvas Container - Refactored as Holographic HUD Viewports */
+.three-canvas-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible; /* Prevent clipping */
+}
+
+/* Clinical Glow Helpers */
+.glow-text {
+    text-shadow: 0 0 10px rgba(0, 217, 255, 0.6), 0 0 20px rgba(0, 217, 255, 0.2);
+}
+
+.glow-text-danger {
+    text-shadow: 0 0 10px rgba(255, 59, 59, 0.6), 0 0 20px rgba(255, 59, 59, 0.2);
+}
+
+.glow-border {
+    border-color: rgba(0, 217, 255, 0.4) !important;
+    box-shadow: 0 0 20px rgba(0, 217, 255, 0.15), inset 0 0 15px rgba(0, 217, 255, 0.05) !important;
+}
+
+.danger-glow-border {
+    border-color: rgba(255, 59, 59, 0.4) !important;
+    box-shadow: 0 0 20px rgba(255, 59, 59, 0.15), inset 0 0 15px rgba(255, 59, 59, 0.05) !important;
+}
+
+/* Preloader */
+#preloader {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-darker);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    transition: opacity 0.8s ease;
+}
+
+.loader-brand {
+    text-align: center;
+}
+
+.ecg-loader {
+    width: 200px;
+    height: 60px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    background-size: 200% 100%;
+    animation: ecg-flow 3s infinite linear;
+    mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 40" xmlns="http://www.w3.org/2000/svg"><path d="M0 20 L30 20 L35 10 L45 30 L50 20 L100 20" stroke="black" fill="transparent" stroke-width="2"/></svg>');
+    -webkit-mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 40" xmlns="http://www.w3.org/2000/svg"><path d="M0 20 L30 20 L35 10 L45 30 L50 20 L100 20" stroke="black" fill="transparent" stroke-width="2"/></svg>');
+}
+
+@keyframes ecg-flow {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Navbar */
+#navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    z-index: 1000;
+    transition: var(--transition);
+    background: rgba(2, 6, 14, 0.4);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+#navbar.sticky {
+    height: 70px;
+    background: rgba(2, 6, 14, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0, 217, 255, 0.25);
+}
+
+#navbar .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.logo {
+    font-size: 1.6rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.logo i {
+    color: var(--primary);
+    filter: drop-shadow(0 0 8px var(--primary));
+    animation: heartBeat 3.5s infinite;
+}
+
+.logo span span {
+    color: var(--primary);
+}
+
+.nav-links {
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+}
+
+.nav-links a {
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    position: relative;
+}
+
+.nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--primary);
+    transition: var(--transition);
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+    width: 100%;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: #fff;
+}
+
+.nav-btn {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff !important;
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-weight: 600 !important;
+    box-shadow: 0 10px 20px rgba(0, 242, 255, 0.2);
+}
+
+.nav-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px rgba(0, 242, 255, 0.4);
+}
+
+.menu-toggle {
+    display: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+/* Hero Section */
+.hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: 120px;
+}
+
+.hero .container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 5rem;
+}
+
+.hero-content h1 {
+    font-size: 4.5rem;
+    line-height: 1;
+    margin-bottom: 2rem;
+    background: linear-gradient(135deg, #fff 30%, var(--primary) 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-content p {
+    font-size: 1.25rem;
+    color: var(--text-dim);
+    margin-bottom: 3rem;
+    max-width: 550px;
+}
+
+.hero-btns {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.btn {
+    padding: 18px 40px;
+    border-radius: 16px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    display: inline-block;
+    transition: var(--transition);
+    border: none;
+    text-align: center;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff;
+}
+
+.btn-primary:hover {
+    transform: scale(1.05);
+    box-shadow: 0 20px 40px rgba(0, 242, 255, 0.3);
+}
+
+.btn-outline {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    color: #fff;
+}
+
+.btn-outline:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--primary);
+}
+
+/* Feature Cards Grid */
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem;
+}
+
+.feature-card {
+    padding: 3rem;
+    transition: var(--transition);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.feature-card .icon {
+    width: 70px;
+    height: 70px;
+    background: rgba(0, 242, 255, 0.1);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: var(--primary);
+    margin-bottom: 2rem;
+    transition: var(--transition);
+}
+
+.feature-card:hover .icon {
+    background: var(--primary);
+    color: var(--bg-dark);
+    transform: rotateY(360deg);
+}
+
+.feature-card h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.feature-card p {
+    color: var(--text-dim);
+    margin-bottom: 2rem;
+    flex-grow: 1;
+}
+
+.link-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.link-btn:hover i {
+    transform: translateX(5px);
+}
+
+/* SOS Component Specific */
+.sos-btn-wrapper {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 300px;
+}
+
+.sos-btn {
+    width: 160px;
+    height: 160px;
+    background: radial-gradient(circle, #ff4b4b, #b30000);
+    border-radius: 50%;
+    border: 8px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 2.5rem;
+    font-weight: 900;
+    cursor: pointer;
+    z-index: 10;
+    box-shadow: 0 0 50px rgba(255, 0, 0, 0.4);
+    transition: var(--transition);
+}
+
+.sos-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 80px rgba(255, 0, 0, 0.6);
+}
+
+.pulse-ring {
+    position: absolute;
+    width: 160px;
+    height: 160px;
+    border: 2px solid #ff4b4b;
+    border-radius: 50%;
+    animation: sosPulse 3.5s infinite;
+}
+
+@keyframes sosPulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.8;
+    }
+
+    100% {
+        transform: scale(2.5);
+        opacity: 0;
+    }
+}
+
+/* Statistics Section */
+.stats-section {
+    background: var(--bg-darker);
+    border-radius: 40px;
+    margin: 0 2rem;
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-item h2 {
+    font-size: 3.5rem;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+}
+
+/* Footer */
+footer {
+    padding: 100px 0 40px;
+    background: var(--bg-darker);
+    border-top: 1px solid var(--glass-border);
+}
+
+.footer-grid {
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 4rem;
+}
+
+.footer-brand p {
+    margin-top: 2rem;
+    color: var(--text-dim);
+    max-width: 350px;
+}
+
+.footer-links h4 {
+    margin-bottom: 2rem;
+    color: #fff;
+}
+
+.footer-links li {
+    margin-bottom: 1rem;
+}
+
+.footer-links a {
+    color: var(--text-dim);
+}
+
+.footer-links a:hover {
+    color: var(--primary);
+    padding-left: 8px;
+}
+
+/* Animations */
+.reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 1s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@keyframes heartBeat {
+    0% {
+        transform: scale(1);
+    }
+
+    14% {
+        transform: scale(1.3);
+    }
+
+    28% {
+        transform: scale(1);
+    }
+
+    42% {
+        transform: scale(1.3);
+    }
+
+    70% {
+        transform: scale(1);
+    }
+}
+
+/* Page Transitions */
+.fade-in {
+    animation: fadeIn 0.8s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .hero-content h1 {
+        font-size: 3.5rem;
+    }
+
+    .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .nav-links {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: 90px;
+        left: 0;
+        width: 100%;
+        background: var(--bg-darker);
+        padding: 2rem;
+        border-bottom: 1px solid var(--glass-border);
+        z-index: 999;
+    }
+
+    .nav-links.active {
+        display: flex !important;
+    }
+
+    #navbar.sticky .nav-links {
+        top: 70px;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    .hero .container {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .hero-btns {
+        justify-content: center;
+    }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .footer-brand p {
+        margin: 2rem auto;
+    }
+}
+
+/* Specific UI Elements */
+.tag {
+    display: inline-block;
+    padding: 8px 20px;
+    background: rgba(0, 242, 255, 0.1);
+    color: var(--primary);
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 1.5rem;
+}
+
+.ecg-line-static {
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent 0%, var(--primary) 45%, #ffffff 50%, var(--primary) 55%, transparent 100%);
+    background-size: 200% 100%;
+    opacity: 0.5;
+    animation: staticPulseFlow 3s infinite linear;
+    position: relative;
+    box-shadow: 0 0 10px rgba(0, 245, 212, 0.2);
+}
+
+@keyframes staticPulseFlow {
+    0% {
+        background-position: 150% 0;
+    }
+    100% {
+        background-position: -150% 0;
+    }
+}
+
+/* Light Mode Variables Override */
+body.light-mode {
+    --primary: #028090;
+    /* Highly legible surgical deep teal */
+    --primary-rgb: 2, 128, 144;
+    --secondary: #0A2647;
+    /* Deepest healthcare royal blue */
+    --secondary-rgb: 10, 38, 71;
+    --accent: #028090;
+    --bg-dark: #f0f4f8;
+    /* Soft clinical laboratory gray */
+    --bg-darker: #ffffff;
+    /* Sterile surgical white */
+    --text-main: #002D40;
+    /* High-contrast steel deep blue-black */
+    --text-dim: #4c5d73;
+    /* slate gray */
+    --glass: rgba(255, 255, 255, 0.6);
+    --glass-heavy: rgba(255, 255, 255, 0.9);
+    --glass-border: rgba(2, 128, 144, 0.2);
+    --danger: #D81B60;
+    /* Deep surgical magenta-red */
+    --success: #2e7d32;
+    /* high-contrast clean green */
+    --card-shadow: 0 15px 40px rgba(10, 38, 71, 0.06), inset 0 0 25px rgba(255, 255, 255, 0.85);
+}
+
+body.light-mode .bg-mesh {
+    background:
+        radial-gradient(circle at 15% 15%, rgba(0, 217, 255, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(10, 38, 71, 0.06) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, #f0f4f8 0%, #dbeafe 100%);
+}
+
+body.light-mode .bg-grid {
+    background-image:
+        linear-gradient(rgba(10, 38, 71, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(10, 38, 71, 0.03) 1px, transparent 1px);
+}
+
+body.light-mode h1,
+body.light-mode h2,
+body.light-mode h3,
+body.light-mode h4,
+body.light-mode .logo {
+    color: var(--text-main);
+}
+
+body.light-mode .nav-links a {
+    color: var(--text-dim);
+}
+
+body.light-mode .nav-links a:hover,
+body.light-mode .nav-links a.active {
+    color: var(--primary);
+}
+
+body.light-mode .btn-outline {
+    background: rgba(10, 38, 71, 0.05);
+    border-color: rgba(10, 38, 71, 0.15);
+    color: #0A2647;
+}
+
+body.light-mode .btn-outline:hover {
+    background: rgba(10, 38, 71, 0.1);
+    border-color: var(--primary);
+}
+
+body.light-mode .form-group input,
+body.light-mode .form-group select {
+    background: rgba(255, 255, 255, 0.85);
+    border-color: rgba(2, 128, 144, 0.2);
+    color: var(--text-main);
+}
+
+/* Nav Widget Buttons */
+.nav-icon-btn {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.nav-icon-btn:hover {
+    border-color: var(--primary);
+    box-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
+    color: var(--primary);
+}
+
+/* Arabic and RTL Adjustments */
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap');
+
+[dir="rtl"] {
+    font-family: 'Tajawal', 'Inter', sans-serif;
+}
+
+[dir="rtl"] i,
+[dir="rtl"] .fas,
+[dir="rtl"] .far,
+[dir="rtl"] .fab,
+[dir="rtl"] .fa {
+    font-family: 'Font Awesome 6 Free', 'Font Awesome 6 Brands', sans-serif !important;
+}
+
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] h4,
+[dir="rtl"] .logo {
+    font-family: 'Tajawal', sans-serif !important;
+}
+
+[dir="rtl"] .logo i {
+    margin-left: 12px;
+    margin-right: 0;
+}
+
+[dir="rtl"] .nav-links {
+    flex-direction: row-reverse;
+}
+
+[dir="rtl"] .hero-content {
+    text-align: right;
+}
+
+[dir="rtl"] .hero-btns {
+    flex-direction: row-reverse;
+}
+
+/* Sign Up Biometrics Modal Styling */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 15, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.modal-backdrop.active {
+    display: flex;
+    opacity: 1;
+}
+
+.modal-content {
+    width: 480px;
+    max-width: 90%;
+    padding: 40px;
+    position: relative;
+    background: var(--glass-heavy);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+}
+
+body.light-mode .modal-content {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(0, 217, 255, 0.3);
+}
+
+.modal-close-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    font-size: 2rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.modal-close-btn:hover {
+    color: var(--danger);
+}
+
+.modal-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.modal-header h2 {
+    font-size: 2.2rem;
+    color: var(--primary);
+    text-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
+}
+
+.modal-header p {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-top: 5px;
+}
+
+.modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(10, 38, 71, 0.35);
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    outline: none;
+    transition: var(--transition);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 15px;
+    align-items: flex-end;
+}
+
+/* Biometrics scanner box */
+.biometrics-box {
+    padding: 20px;
+    border: 1px dashed var(--primary);
+    border-radius: 16px;
+    text-align: center;
+    background: rgba(0, 217, 255, 0.05);
+    position: relative;
+    overflow: hidden;
+}
+
+.scanner-grid {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 10px;
+}
+
+.scanner-icon {
+    font-size: 3.5rem;
+    color: var(--primary);
+    opacity: 0.7;
+}
+
+.scanner-laser {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--primary);
+    box-shadow: 0 0 10px var(--primary);
+    animation: scanAnimation 2s infinite ease-in-out;
+}
+
+@keyframes scanAnimation {
+
+    0%,
+    100% {
+        top: 0%;
+    }
+
+    50% {
+        top: 100%;
+    }
+}
+
+.scanner-text {
+    font-size: 0.8rem;
+    color: var(--primary);
+    font-family: monospace;
+}
+
+/* ==========================================
+ * NAVIGATION DROPDOWN STYLING
+ * ========================================== */
+.nav-links li.dropdown {
+    position: relative;
+}
+
+.nav-links li.dropdown .dropdown-trigger {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(15px);
+    width: 250px;
+    background: rgba(2, 6, 14, 0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 12px 0;
+    box-shadow: 0 20px 40px rgba(0, 245, 212, 0.15);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 1010;
+}
+
+/* Dropdown arrow connector */
+.dropdown-menu::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 8px;
+    border-style: solid;
+    border-color: transparent transparent rgba(2, 6, 14, 0.95) transparent;
+}
+
+.dropdown-menu li {
+    width: 100%;
+}
+
+.dropdown-menu li a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    font-size: 0.9rem !important;
+    color: var(--text-dim) !important;
+    width: 100%;
+    transition: var(--transition);
+}
+
+.dropdown-menu li a i {
+    color: var(--primary);
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+.dropdown-menu li a:hover {
+    color: #fff !important;
+    background: rgba(0, 245, 212, 0.08);
+    padding-left: 28px !important;
+}
+
+.dropdown-menu li a:hover i {
+    transform: scale(1.2);
+    text-shadow: 0 0 10px var(--primary);
+}
+
+/* Show on Hover */
+.nav-links li.dropdown:hover .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(10px);
+}
+
+/* Mobile dropdown adjustment */
+@media (max-width: 991px) {
+    .dropdown-menu {
+        position: static;
+        transform: none !important;
+        width: 100%;
+        box-shadow: none;
+        background: transparent;
+        border: none;
+        padding-left: 1.5rem;
+        display: none;
+        opacity: 1;
+        visibility: visible;
+    }
+    
+    .nav-links li.dropdown.active .dropdown-menu {
+        display: block;
+    }
+    
+    .nav-links li.dropdown:hover .dropdown-menu {
+        display: block;
+        position: static;
+        transform: none;
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+/* Unified ECG Heartbeat Canvas Background styled globally */
+
+/* Responsive Grid Helpers */
+.stats-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+}
+
+.testimonials-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+}
+
+.inventory-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+}
+
+.blood-stats-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+}
+
+.vitals-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+}
+
+.detection-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+}
+
+.specs-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1.2fr !important;
+}
+
+.specs-subgrid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+}
+
+.contact-hero-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+}
+
+.contact-main-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1.5fr !important;
+}
+
+.form-row-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+}
+
+.faq-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+}
+
+/* Media Queries for Grids */
+@media (max-width: 1024px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+    .inventory-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+    .testimonials-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+    .vitals-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-grid,
+    .testimonials-grid,
+    .inventory-grid,
+    .blood-stats-grid,
+    .vitals-grid,
+    .detection-grid,
+    .specs-grid,
+    .specs-subgrid,
+    .contact-hero-grid,
+    .contact-main-grid,
+    .form-row-grid,
+    .faq-grid {
+        grid-template-columns: 1fr !important;
+        gap: 1.5rem !important;
+    }
+    
+    .blood-stats .glass,
+    .stats-section .container {
+        padding: 2rem !important;
+    }
+}
+
+/* Heartbeat Vignette Overlay Layer */
+#heartbeat-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -2; /* Above Three.js canvas (-3) but below content */
+    pointer-events: none;
+    transition: background 0.35s ease;
+    background: radial-gradient(circle, transparent 40%, rgba(1, 5, 12, 0.55) 100%);
+}
+
+/* Nav Logo Beat transition and styles */
+.logo i {
+    display: inline-block;
+    transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275), text-shadow 0.15s ease, color 0.15s ease;
+}
+
+.logo-beat {
+    transform: scale(1.3) rotate(-5deg);
+    text-shadow: 0 0 15px var(--danger);
+    color: var(--danger) !important;
+}
+
+/* ==========================================
+   LIGHT MODE PREMIUM ENHANCEMENTS
+   ========================================== */
+
+body.light-mode {
+    color: var(--text-main) !important;
+}
+
+/* Base Headings Gradient Override for Light Mode */
+body.light-mode .hero-content h1,
+body.light-mode .about-hero h1,
+body.light-mode h1.reveal,
+body.light-mode h1,
+body.light-mode h2,
+body.light-mode h3 {
+    background: linear-gradient(135deg, var(--secondary) 20%, var(--primary) 100%) !important;
+    background-clip: text !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    color: transparent !important;
+}
+
+/* Ensure Logo remains solid secondary color */
+body.light-mode .logo {
+    background: none !important;
+    background-clip: border-box !important;
+    -webkit-background-clip: border-box !important;
+    -webkit-text-fill-color: var(--secondary) !important;
+    color: var(--secondary) !important;
+}
+
+body.light-mode .logo span span {
+    color: var(--primary) !important;
+    -webkit-text-fill-color: var(--primary) !important;
+}
+
+/* Overriding hardcoded inline text colors in light mode */
+body.light-mode [style*="color: #fff"],
+body.light-mode [style*="color:#fff"],
+body.light-mode [style*="color: #ffffff"],
+body.light-mode [style*="color:#ffffff"],
+body.light-mode [style*="color: white"],
+body.light-mode [style*="color:white"],
+body.light-mode [style*="color: rgb(255, 255, 255)"],
+body.light-mode [style*="color:rgb(255,255,255)"] {
+    color: var(--text-main) !important;
+}
+
+/* Overriding list items and specific about-page h4 titles */
+body.light-mode .about-section h4 {
+    color: var(--text-main) !important;
+}
+
+/* Overriding hardcoded background overlays in light mode */
+body.light-mode #navbar {
+    background: rgba(255, 255, 255, 0.45) !important;
+    border-bottom: 1px solid rgba(2, 128, 144, 0.15) !important;
+}
+
+body.light-mode #navbar.sticky {
+    background: rgba(255, 255, 255, 0.85) !important;
+    border-bottom: 1px solid rgba(2, 128, 144, 0.25) !important;
+}
+
+body.light-mode .nav-links a {
+    color: var(--text-dim) !important;
+}
+
+body.light-mode .nav-links a:hover,
+body.light-mode .nav-links a.active {
+    color: var(--primary) !important;
+}
+
+body.light-mode .menu-toggle {
+    color: var(--text-main) !important;
+}
+
+/* Overriding feature card and glass hover styling in light mode */
+body.light-mode .glass:hover {
+    border-color: rgba(2, 128, 144, 0.35) !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 20px 50px rgba(10, 38, 71, 0.08), inset 0 0 30px rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Overriding tags */
+body.light-mode .tag {
+    background: rgba(2, 128, 144, 0.08) !important;
+    color: var(--primary) !important;
+}
+
+/* Primary color class */
+.primary-color {
+    color: var(--primary);
+}
+
+/* Testimonials / Quote Marks */
+body.light-mode .testimonials i.fas.fa-star {
+    color: #ffb300 !important;
+}
+
+/* AI Chat Box & Message Legibility in Light Mode */
+body.light-mode .ai-chat-box {
+    background: rgba(255, 255, 255, 0.6) !important;
+    border-color: rgba(2, 128, 144, 0.15) !important;
+}
+
+body.light-mode .chat-msg.ai {
+    background: rgba(2, 128, 144, 0.08) !important;
+    border-color: rgba(2, 128, 144, 0.18) !important;
+    color: var(--text-main) !important;
+}
+
+body.light-mode .chat-msg.user {
+    background: rgba(10, 132, 255, 0.12) !important;
+    border-color: rgba(10, 132, 255, 0.22) !important;
+    color: var(--text-main) !important;
+}
+
+/* Footer Link Headings in Light Mode */
+body.light-mode footer .footer-links h4 {
+    color: var(--text-main) !important;
+}
+
+body.light-mode footer {
+    background: #ffffff !important;
+    border-top: 1px solid rgba(2, 128, 144, 0.15) !important;
+}
+
+body.light-mode footer .footer-bottom p {
+    color: var(--text-dim) !important;
+}
+
+/* Specific component fixes for light mode */
+body.light-mode #cpr-bpm-score {
+    color: var(--text-main) !important;
+}
+
+body.light-mode #heartbeat-overlay {
+    background: radial-gradient(circle, transparent 40%, rgba(2, 128, 144, 0.04) 80%, rgba(240, 244, 248, 0.55) 100%) !important;
+}
+
+/* ==========================================
+   LIGHT MODE DASHBOARD CONSOLE OVERRIDES
+   ========================================== */
+body.light-mode {
+    --bg-main: #f0f4f8; /* Soft clinical laboratory gray */
+    --bg-sidebar: #ffffff; /* Sterile surgical white */
+    --card-bg: rgba(255, 255, 255, 0.85); /* Clean glassmorphic white */
+    --text-primary: #002D40; /* High-contrast steel deep blue-black */
+    --text-muted: #4c5d73; /* slate gray */
+    --mint: #028090; /* Surgical deep teal for high legibility in light mode */
+    --mint-glow: rgba(2, 128, 144, 0.2);
+    --cyan: #0088cc; /* Clear readable blue */
+    --cyan-glow: rgba(0, 136, 204, 0.2);
+    --danger-red: #D81B60; /* Deep surgical magenta-red */
+    --danger-glow: rgba(216, 27, 96, 0.25);
+    --success-green: #2e7d32; /* high-contrast clean green */
+}
+
+/* Scrollbar overrides for light mode */
+body.light-mode * {
+    scrollbar-color: rgba(2, 128, 144, 0.25) rgba(240, 244, 248, 0.4) !important;
+}
+
+body.light-mode ::-webkit-scrollbar-track {
+    background: rgba(240, 244, 248, 0.4) !important;
+}
+
+body.light-mode ::-webkit-scrollbar-thumb {
+    background: rgba(2, 128, 144, 0.25) !important;
+}
+
+body.light-mode ::-webkit-scrollbar-thumb:hover {
+    background: var(--mint) !important;
+}
+
+/* Sidebar and dropdowns specificity overrides */
+body.light-mode .sidebar {
+    background-color: var(--bg-sidebar) !important;
+    border-right: 1px solid rgba(2, 128, 144, 0.15) !important;
+}
+
+body.light-mode[dir="rtl"] .sidebar {
+    border-right: none !important;
+    border-left: 1px solid rgba(2, 128, 144, 0.15) !important;
+}
+
+body.light-mode .sidebar-menu-item.active {
+    background-color: var(--mint) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 15px rgba(2, 128, 144, 0.25) !important;
+}
+
+body.light-mode .sidebar-menu-item:hover {
+    color: var(--text-primary) !important;
+    background: rgba(2, 128, 144, 0.08) !important;
+}
+
+body.light-mode .sidebar-logo-text h2 {
+    color: var(--text-primary) !important;
+}
+
+body.light-mode .console-dropdown-trigger {
+    background: rgba(2, 128, 144, 0.05) !important;
+    border-color: rgba(2, 128, 144, 0.2) !important;
+    color: var(--text-primary) !important;
+}
+
+body.light-mode .console-dropdown-trigger:hover {
+    border-color: var(--mint) !important;
+}
+
+body.light-mode .custom-dropdown-popover,
+body.light-mode .dropdown-menu-popover {
+    background: #ffffff !important;
+    border: 1px solid rgba(2, 128, 144, 0.2) !important;
+    box-shadow: 0 10px 30px rgba(10, 38, 71, 0.15) !important;
+}
+
+body.light-mode .dropdown-menu-popover .dropdown-header {
+    color: var(--text-primary) !important;
+    border-bottom: 1px solid rgba(2, 128, 144, 0.1) !important;
+}
+
+body.light-mode .dropdown-link-item {
+    color: var(--text-primary) !important;
+    border-bottom: 1px solid rgba(2, 128, 144, 0.05) !important;
+}
+
+body.light-mode .dropdown-link-item:hover {
+    background: rgba(2, 128, 144, 0.05) !important;
+    color: var(--mint) !important;
+}
+
+body.light-mode .setting-item {
+    border-bottom: 1px solid rgba(2, 128, 144, 0.05) !important;
+}
+
+body.light-mode .setting-toggle {
+    background: rgba(2, 128, 144, 0.05) !important;
+    border-color: rgba(2, 128, 144, 0.15) !important;
+    color: var(--text-primary) !important;
+}
+
+body.light-mode .setting-toggle:hover {
+    border-color: var(--mint) !important;
+    background: rgba(2, 128, 144, 0.1) !important;
+}
+
+body.light-mode .setting-toggle.active {
+    background: var(--mint) !important;
+    color: #ffffff !important;
+    border-color: var(--mint) !important;
+    box-shadow: 0 0 8px rgba(2, 128, 144, 0.3) !important;
+}
+
+body.light-mode .search-container input {
+    background: rgba(2, 128, 144, 0.05) !important;
+    border-color: rgba(2, 128, 144, 0.15) !important;
+    color: var(--text-primary) !important;
+}
+
+body.light-mode .search-container input:focus {
+    background: #ffffff !important;
+    border-color: var(--cyan) !important;
+}
+
+body.light-mode .action-icon {
+    background: rgba(2, 128, 144, 0.05) !important;
+    border-color: rgba(2, 128, 144, 0.15) !important;
+    color: var(--text-primary) !important;
+}
+
+body.light-mode .action-icon:hover {
+    background: rgba(2, 128, 144, 0.1) !important;
+    color: var(--mint) !important;
+}
+
+body.light-mode .top-header {
+    border-bottom: 1px solid rgba(2, 128, 144, 0.1) !important;
+}
+
+body.light-mode .amb-details .value {
+    color: var(--text-primary) !important;
+}
+
+body.light-mode .map-overlay-coordinates span {
+    color: var(--text-primary) !important;
+}
+
+body.light-mode .panel-header,
+body.light-mode .console-card-header {
+    border-bottom: 1px solid rgba(2, 128, 144, 0.1) !important;
+}
+
+body.light-mode #vitals-logs-table-body tr td {
+    color: var(--text-primary) !important;
+}
+
+body.light-mode .vitals-logs-section,
+body.light-mode .ledger-logs-wrapper,
+body.light-mode .blockchain-ledger-box {
+    background: rgba(2, 128, 144, 0.03) !important;
+    border-color: rgba(2, 128, 144, 0.1) !important;
+}
+
+/* Ensure Leaflet controls look readable in light mode */
+body.light-mode .chat-msg.user {
+    background: rgba(10, 132, 255, 0.12) !important;
+    border-color: rgba(10, 132, 255, 0.22) !important;
+    color: var(--text-main) !important;
+}
+
+/* Footer Link Headings in Light Mode */
+body.light-mode footer .footer-links h4 {
+    color: var(--text-main) !important;
+}
+
+body.light-mode footer {
+    background: #ffffff !important;
+    border-top: 1px solid rgba(2, 128, 144, 0.15) !important;
+}
+
+body.light-mode footer .footer-bottom p {
+    color: var(--text-dim) !important;
+}
+
+/* Specific component fixes for light mode */
+body.light-mode #cpr-bpm-score {
+    color: var(--text-main) !important;
+}
+
+body.light-mode #heartbeat-overlay {
+    background: radial-gradient(circle, transparent 40%, rgba(2, 128, 144, 0.04) 80%, rgba(240, 244, 248, 0.55) 100%) !important;
+}
+
+/* Ensure Leaflet controls look readable in light mode */
+body.light-mode .leaflet-bar a {
+    background-color: #ffffff !important;
+    color: var(--text-primary) !important;
+    border: 1px solid rgba(2, 128, 144, 0.15) !important;
+}
+body.light-mode .leaflet-bar a:hover {
+    background-color: rgba(2, 128, 144, 0.1) !important;
+    color: var(--mint) !important;
+}
+
+/* Global styled dark select element overrides */
+select {
+    background-color: #0c131d !important;
+    color: #f3f4f6 !important;
+    border: 1px solid rgba(102, 242, 193, 0.22) !important;
+    border-radius: 8px !important;
+    padding: 8px 32px 8px 12px !important;
+    outline: none !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+    font-size: 0.9rem !important;
+    appearance: none !important; /* Removes default native browser arrow */
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2366F2C1' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 14px center !important;
+    transition: all 0.3s ease !important;
+}
+
+select:hover, select:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 10px rgba(102, 242, 193, 0.25) !important;
+}
+
+select option {
+    background-color: #0b1016 !important;
+    color: #f3f4f6 !important;
+    padding: 12px !important;
+}
+
+/* Light mode overrides for select elements */
+body.light-mode select {
+    background-color: #ffffff !important;
+    color: #0B0F14 !important;
+    border: 1px solid rgba(2, 128, 144, 0.2) !important;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23028090' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+}
+
+body.light-mode select:hover, body.light-mode select:focus {
+    border-color: #028090 !important;
+    box-shadow: 0 0 8px rgba(2, 128, 144, 0.2) !important;
+}
+
+body.light-mode select option {
+    background-color: #ffffff !important;
+    color: #0B0F14 !important;
+}
+
+/* ==========================================
+   LEAFLET MAP NEON GLOW STYLING OVERRIDES
+   ========================================== */
+.leaflet-container {
+    background: #020d1f !important;
+}
+
+.leaflet-tile-pane {
+    filter: grayscale(100%) invert(100%) sepia(100%) hue-rotate(190deg) saturate(500%) brightness(35%) contrast(130%) !important;
+}
+
+/* Light mode overrides for maps (clean surgical light gray tile map style) */
+body.light-mode .leaflet-container {
+    background: #f0f4f8 !important;
+}
+
+body.light-mode .leaflet-tile-pane {
+    filter: grayscale(80%) sepia(20%) brightness(0.95) contrast(1.1) !important;
+    opacity: 0.85;
+}
+
+/* Custom Leaflet Control Bar overrides for a glassmorphic vertical container */
+.leaflet-bar {
+    background: rgba(16, 22, 31, 0.75) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(0, 200, 255, 0.2) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5) !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    padding: 2px !important;
+    margin: 10px !important;
+}
+
+.leaflet-bar a {
+    background: transparent !important;
+    color: var(--mint) !important;
+    border: none !important;
+    border-radius: 4px !important;
+    width: 32px !important;
+    height: 32px !important;
+    line-height: 32px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.3s ease !important;
+}
+
+.leaflet-bar a:hover {
+    background: rgba(102, 242, 193, 0.2) !important;
+    color: var(--mint) !important;
+    box-shadow: 0 0 8px var(--mint-glow) !important;
+}
+
+body.light-mode .leaflet-bar {
+    background: rgba(255, 255, 255, 0.85) !important;
+    border: 1px solid rgba(2, 128, 144, 0.2) !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+}
+
+body.light-mode .leaflet-bar a {
+    color: #028090 !important;
+}
+
+body.light-mode .leaflet-bar a:hover {
+    background: rgba(2, 128, 144, 0.1) !important;
+}
+
+/* ==========================================
+   LIGHT MODE LANDING PAGE DROPDOWN OVERRIDES
+   ========================================== */
+body.light-mode .dropdown-menu {
+    background: #ffffff !important;
+    border-color: rgba(2, 128, 144, 0.2) !important;
+    box-shadow: 0 10px 30px rgba(10, 38, 71, 0.15) !important;
+}
+
+body.light-mode .dropdown-menu::before {
+    border-color: transparent transparent #ffffff transparent !important;
+}
+
+body.light-mode .dropdown-menu li a {
+    color: var(--text-dim) !important;
+}
+
+body.light-mode .dropdown-menu li a:hover {
+    color: var(--primary) !important;
+    background: rgba(2, 128, 144, 0.05) !important;
+}
+
+/* ==========================================
+   LIGHT MODE DASHBOARD COMPONENT OVERRIDES
+   ========================================== */
+
+/* Maps tiles and controls overrides */
+body.light-mode #console-map {
+    background: #f0f4f8 !important;
+}
+
+body.light-mode .leaflet-tile {
+    filter: none !important; /* Ensure tiles are not inverted */
+}
+
+body.light-mode .map-overlay-coordinates {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border-color: rgba(2, 128, 144, 0.15) !important;
+}
+
+body.light-mode .map-overlay-coordinates span {
+    color: var(--text-primary) !important;
+}
+
+body.light-mode .patient-marker-core,
+body.light-mode .hospital-marker-core,
+body.light-mode .ambulance-marker-core {
+    border-color: #ffffff !important;
+}
+
+/* Card Lists & Rows overrides */
+body.light-mode .patient-row,
+body.light-mode .vital-box,
+body.light-mode .protocol-box,
+body.light-mode .donor-card,
+body.light-mode .info-card {
+    background: rgba(2, 128, 144, 0.04) !important;
+    border-color: rgba(2, 128, 144, 0.1) !important;
+}
+
+body.light-mode .patient-row:hover,
+body.light-mode .vital-box:hover,
+body.light-mode .protocol-box:hover,
+body.light-mode .donor-card:hover,
+body.light-mode .info-card:hover {
+    background: rgba(2, 128, 144, 0.08) !important;
+    border-color: var(--mint) !important;
+}
+
+/* CPR Guides & Gauges overrides */
+body.light-mode .cpr-gauge-bg {
+    stroke: rgba(2, 128, 144, 0.08) !important;
+}
+
+body.light-mode .cpr-gauge-rate,
+body.light-mode .cpr-guide-quote,
+body.light-mode #cpr-bpm-score {
+    color: var(--text-primary) !important;
+}
+
+body.light-mode .cpr-depth-progress-container {
+    background: rgba(2, 128, 144, 0.08) !important;
+}
+
+/* Sidebar Specific overrides */
+body.light-mode .sidebar-ambulance {
+    background: rgba(2, 128, 144, 0.04) !important;
+    border-color: rgba(2, 128, 144, 0.1) !important;
+}
+
+body.light-mode .sidebar-status {
+    border-top-color: rgba(2, 128, 144, 0.1) !important;
+}
+
+body.light-mode .sidebar-status li {
+    color: var(--text-primary) !important;
+}
+
+body.light-mode .sidebar-menu-item {
+    color: var(--text-muted) !important;
+}
+
+body.light-mode .sidebar-menu-item:hover {
+    color: var(--text-primary) !important;
+    background: rgba(2, 128, 144, 0.08) !important;
+}
+
+body.light-mode .sidebar-logo-text .sub-logo {
+    color: var(--text-muted) !important;
+}
+
+body.light-mode .logo i,
+body.light-mode .sidebar-logo i {
+    filter: drop-shadow(0 0 8px var(--mint-glow)) !important;
+}
+
+/* General overrides for text inside containers */
+body.light-mode .patient-name,
+body.light-mode .vital-value,
+body.light-mode .protocol-title,
+body.light-mode .patient-row .patient-avatar,
+body.light-mode .patient-row .patient-name {
+    color: var(--text-primary) !important;
+}
+
+body.light-mode .btn-add-patient {
+    border-color: rgba(2, 128, 144, 0.2) !important;
+    color: var(--text-muted) !important;
+}
+
+body.light-mode .btn-add-patient:hover {
+    border-color: var(--mint) !important;
+    color: var(--mint) !important;
+    background: rgba(2, 128, 144, 0.05) !important;
+}
+
+/* Global inputs, selects and forms override in Light Mode */
+body.light-mode input,
+body.light-mode select,
+body.light-mode textarea {
+    background: #ffffff !important;
+    color: var(--text-main) !important;
+    border-color: rgba(2, 128, 144, 0.25) !important;
+}
+
+body.light-mode input::placeholder,
+body.light-mode textarea::placeholder {
+    color: var(--text-dim) !important;
+    opacity: 0.7;
+}
+
+/* Live SOS indicator pulse */
+body.light-mode .pulse-ring {
+    border-color: var(--danger-red) !important;
+}
+/* Global styled dark select element overrides */
+select {
+    background-color: #0c131d !important;
+    color: #f3f4f6 !important;
+    border: 1px solid rgba(102, 242, 193, 0.22) !important;
+    border-radius: 8px !important;
+    padding: 8px 32px 8px 12px !important;
+    outline: none !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+    font-size: 0.9rem !important;
+    appearance: none !important; /* Removes default native browser arrow */
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2366F2C1' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 14px center !important;
+    transition: all 0.3s ease !important;
+}
+
+select:hover, select:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 10px rgba(102, 242, 193, 0.25) !important;
+}
+
+select option {
+    background-color: #0b1016 !important;
+    color: #f3f4f6 !important;
+    padding: 12px !important;
+}
+
+/* Light mode overrides for select elements */
+body.light-mode select {
+    background-color: #ffffff !important;
+    color: #0B0F14 !important;
+    border: 1px solid rgba(2, 128, 144, 0.2) !important;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23028090' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+}
+
+body.light-mode select:hover, body.light-mode select:focus {
+    border-color: #028090 !important;
+    box-shadow: 0 0 8px rgba(2, 128, 144, 0.2) !important;
+}
+
+body.light-mode select option {
+    background-color: #ffffff !important;
+    color: #0B0F14 !important;
+}
+
+/* ==========================================
+   LEAFLET MAP NEON GLOW STYLING OVERRIDES
+   ========================================== */
+.leaflet-container {
+    background: #020d1f !important;
+}
+
+.leaflet-tile-pane {
+    filter: grayscale(100%) invert(100%) sepia(100%) hue-rotate(190deg) saturate(500%) brightness(35%) contrast(130%) !important;
+}
+
+/* Light mode overrides for maps (clean surgical light gray tile map style) */
+body.light-mode .leaflet-container {
+    background: #f0f4f8 !important;
+}
+
+body.light-mode .leaflet-tile-pane {
+    filter: grayscale(80%) sepia(20%) brightness(0.95) contrast(1.1) !important;
+    opacity: 0.85;
+}
+
+/* Custom Leaflet Control Bar overrides for a glassmorphic vertical container */
+.leaflet-bar {
+    background: rgba(16, 22, 31, 0.75) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(0, 200, 255, 0.2) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5) !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    padding: 2px !important;
+    margin: 10px !important;
+}
+
+.leaflet-bar a {
+    background: transparent !important;
+    color: var(--mint) !important;
+    border: none !important;
+    border-radius: 4px !important;
+    width: 32px !important;
+    height: 32px !important;
+    line-height: 32px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.3s ease !important;
+}
+
+.leaflet-bar a:hover {
+    background: rgba(102, 242, 193, 0.2) !important;
+    color: var(--mint) !important;
+    box-shadow: 0 0 8px var(--mint-glow) !important;
+}
+
+body.light-mode .leaflet-bar {
+    background: rgba(255, 255, 255, 0.85) !important;
+    border: 1px solid rgba(2, 128, 144, 0.2) !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+}
+
+body.light-mode .leaflet-bar a {
+    color: #028090 !important;
+}
+
+body.light-mode .leaflet-bar a:hover {
+    background: rgba(2, 128, 144, 0.1) !important;
+}

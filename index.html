@@ -1,0 +1,3339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cure Link | Futuristic Intelligent Healthcare Ecosystem</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        /* Cure Link Premium Futuristic About Page Additions */
+        :root {
+            --emergency-red: #ff375f;
+            --emergency-glow: rgba(255, 55, 95, 0.4);
+            --neon-blue: #0A84FF;
+            --neon-cyan: #00F5D4;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .reveal-delayed-1 {
+            animation-delay: 0.2s;
+        }
+
+        .reveal-delayed-2 {
+            animation-delay: 0.4s;
+        }
+
+        /* 1. Hero Futuristic Logo and Background elements */
+        .about-hero {
+            position: relative;
+            padding-top: 180px;
+            padding-bottom: 120px;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .about-hero::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(0, 245, 212, 0.12) 0%, transparent 65%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .hologram-shield-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hologram-ring-dashed {
+            position: absolute;
+            inset: 0;
+            border: 2px dashed rgba(0, 245, 212, 0.35);
+            border-radius: 50%;
+            animation: spinDashed 25s linear infinite;
+        }
+
+        .hologram-ring-solid {
+            position: absolute;
+            inset: 12px;
+            border: 1px solid rgba(10, 132, 255, 0.2);
+            border-radius: 50%;
+            animation: spinDashed 15s linear infinite reverse;
+        }
+
+        .hologram-shield {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: rgba(0, 245, 212, 0.08);
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 30px rgba(0, 245, 212, 0.25), inset 0 0 15px rgba(0, 245, 212, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            color: var(--primary);
+            filter: drop-shadow(0 0 15px var(--primary));
+            animation: floatLogo 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes spinDashed {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes floatLogo {
+            0% {
+                transform: translateY(0px) scale(0.95);
+            }
+
+            100% {
+                transform: translateY(-8px) scale(1.05);
+            }
+        }
+
+        /* Section Layouts */
+        .section-header-centered {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 5rem;
+        }
+
+        .section-header-centered h2 {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #fff 40%, var(--primary) 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-title-futuristic {
+            font-size: 2.8rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #fff 50%, var(--primary) 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title-futuristic i {
+            -webkit-text-fill-color: var(--primary);
+            filter: drop-shadow(0 0 10px var(--primary));
+        }
+
+        .section-title-futuristic.emergency-title {
+            background: linear-gradient(135deg, #fff 50%, var(--emergency-red) 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-title-futuristic.emergency-title i {
+            -webkit-text-fill-color: var(--emergency-red);
+            filter: drop-shadow(0 0 10px var(--emergency-red));
+        }
+
+        /* 2. SOS Radar Graphic Styles */
+        .radar-widget-container {
+            width: 100%;
+            height: 380px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            background: rgba(255, 55, 95, 0.02);
+            border: 1px solid rgba(255, 55, 95, 0.1);
+            box-shadow: inset 0 0 30px rgba(255, 55, 95, 0.05);
+            overflow: hidden;
+        }
+
+        .radar-grid {
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border: 1px solid rgba(255, 55, 95, 0.15);
+            border-radius: 50%;
+        }
+
+        .radar-grid::before {
+            content: '';
+            position: absolute;
+            inset: 40px;
+            border: 1px dashed rgba(255, 55, 95, 0.1);
+            border-radius: 50%;
+        }
+
+        .radar-grid::after {
+            content: '';
+            position: absolute;
+            inset: 80px;
+            border: 1px solid rgba(255, 55, 95, 0.08);
+            border-radius: 50%;
+        }
+
+        .radar-crosshair-v {
+            position: absolute;
+            width: 1px;
+            height: 320px;
+            background: linear-gradient(to bottom, transparent, rgba(255, 55, 95, 0.2) 50%, transparent);
+        }
+
+        .radar-crosshair-h {
+            position: absolute;
+            width: 320px;
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(255, 55, 95, 0.2) 50%, transparent);
+        }
+
+        .radar-sweep-beam {
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            background: conic-gradient(from 0deg, rgba(255, 55, 95, 0.22) 0%, transparent 60%);
+            border-radius: 100% 0 0 0;
+            top: 50px;
+            left: 50px;
+            transform-origin: bottom right;
+            animation: sweepRotate 4s linear infinite;
+        }
+
+        .radar-ping-center {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--emergency-red);
+            border-radius: 50%;
+            box-shadow: 0 0 25px var(--emergency-red);
+            animation: pingDangerPulse 1.6s ease-out infinite;
+        }
+
+        .radar-ping-target {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #fff;
+            top: 120px;
+            left: 190px;
+            animation: pingBeacon 2s infinite;
+        }
+
+        @keyframes sweepRotate {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pingDangerPulse {
+            0% {
+                transform: scale(0.85);
+                opacity: 1;
+                box-shadow: 0 0 0 0 rgba(255, 55, 95, 0.7);
+            }
+
+            70% {
+                transform: scale(1.6);
+                opacity: 0.6;
+                box-shadow: 0 0 0 18px rgba(255, 55, 95, 0);
+            }
+
+            100% {
+                transform: scale(0.85);
+                opacity: 0;
+                box-shadow: 0 0 0 0 rgba(255, 55, 95, 0);
+            }
+        }
+
+        @keyframes pingBeacon {
+
+            0%,
+            100% {
+                opacity: 0.2;
+                transform: scale(0.8);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+                filter: drop-shadow(0 0 8px var(--emergency-red));
+            }
+        }
+
+        /* 3. Blood cells CSS float container */
+        .blood-bank-visual-container {
+            width: 100%;
+            height: 380px;
+            position: relative;
+            background: rgba(1, 5, 12, 0.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+
+        .blood-cells-flow-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .blood-cell {
+            position: absolute;
+            background: radial-gradient(circle at 35% 35%, #ff4b4b 0%, #a8001c 70%, #61000b 100%);
+            border-radius: 50%;
+            box-shadow: inset -3px -3px 8px rgba(0, 0, 0, 0.6), 0 5px 15px rgba(255, 55, 95, 0.25);
+            transform: scaleY(0.45);
+            animation: floatCellUp 9s linear infinite;
+        }
+
+        .blood-cell::after {
+            content: '';
+            position: absolute;
+            top: 25%;
+            left: 25%;
+            width: 50%;
+            height: 50%;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes floatCellUp {
+            0% {
+                transform: translateY(420px) rotate(0deg) scaleY(0.4) scale(0.8);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.85;
+            }
+
+            90% {
+                opacity: 0.85;
+            }
+
+            100% {
+                transform: translateY(-60px) rotate(270deg) scaleY(0.4) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* Blood Analytics Dashboard overlay cards */
+        .blood-analytics-overlay {
+            position: absolute;
+            inset: 0;
+            padding: 2rem;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .overlay-card-mini {
+            width: 220px;
+            background: rgba(3, 10, 22, 0.85);
+            border: 1px solid var(--glass-border);
+            padding: 15px;
+            border-radius: 16px;
+            backdrop-filter: blur(8px);
+            pointer-events: auto;
+            align-self: flex-start;
+        }
+
+        .overlay-card-mini.bottom-card {
+            align-self: flex-end;
+            width: 240px;
+        }
+
+        /* Progress bars glowing */
+        .neon-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .neon-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            border-radius: 3px;
+            box-shadow: 0 0 10px var(--primary);
+            animation: fillPulse 2.5s ease-in-out infinite alternate;
+        }
+
+        .neon-bar-fill.red-fill {
+            background: linear-gradient(90deg, #ff6b8b, var(--emergency-red));
+            box-shadow: 0 0 10px var(--emergency-red);
+        }
+
+        @keyframes fillPulse {
+            0% {
+                opacity: 0.8;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* 4. Health Monitoring Smartwatch & ECG Trace styling */
+        .health-telemetry-container {
+            width: 100%;
+            height: 380px;
+            position: relative;
+            background: rgba(1, 5, 12, 0.35);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .smartwatch-render-container {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .smartwatch-bezel-outer {
+            position: absolute;
+            inset: -8px;
+            border: 3px solid rgba(0, 245, 212, 0.2);
+            border-radius: 50%;
+        }
+
+        .smartwatch-bezel-dashed {
+            position: absolute;
+            inset: -16px;
+            border: 1.5px dashed rgba(10, 132, 255, 0.35);
+            border-radius: 50%;
+            animation: spinDashed 35s linear infinite;
+        }
+
+        .smartwatch-bezel {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #051021 65%, #01060e 100%);
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 35px rgba(0, 245, 212, 0.2), inset 0 0 20px rgba(0, 245, 212, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .telemetry-ecg-canvas-card {
+            position: absolute;
+            bottom: 25px;
+            left: 25px;
+            right: 25px;
+            height: 90px;
+            background: rgba(1, 5, 12, 0.85);
+            border: 1px solid rgba(0, 245, 212, 0.15);
+            border-radius: 16px;
+            overflow: hidden;
+            z-index: 3;
+            pointer-events: auto;
+        }
+
+        .vital-badge-ticker {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: rgba(0, 245, 212, 0.05);
+            border: 1px solid rgba(0, 245, 212, 0.2);
+            padding: 8px 15px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-family: monospace;
+            z-index: 3;
+            letter-spacing: 1px;
+        }
+
+        /* 5. Mechanical CPR Piston Animation mockup */
+        .cpr-mechanical-visual {
+            width: 100%;
+            height: 380px;
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            background: rgba(1, 5, 12, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cpr-cylinder-casing {
+            width: 180px;
+            height: 270px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cpr-top-brainbox {
+            width: 150px;
+            height: 55px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1b253b, #0d1324);
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 20px rgba(0, 245, 212, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 10px;
+            z-index: 5;
+        }
+
+        .cpr-piston-rod {
+            width: 32px;
+            height: 110px;
+            background: linear-gradient(90deg, #5b6e8a, #2f3c52);
+            border-left: 2.5px solid #8ba4c7;
+            position: relative;
+            z-index: 2;
+            animation: cprCompressPiston 1.0s cubic-bezier(0.4, 0, 0.15, 1) infinite;
+            transform-origin: top center;
+        }
+
+        .cpr-pad-compressor {
+            width: 100px;
+            height: 18px;
+            background: #0d1527;
+            border: 2px solid rgba(0, 245, 212, 0.4);
+            border-radius: 8px;
+            position: absolute;
+            bottom: 0;
+            left: -34px;
+        }
+
+        .cpr-base-cradle {
+            width: 170px;
+            height: 25px;
+            background: #050a12;
+            border: 1px solid var(--glass-border);
+            border-radius: 5px;
+            position: absolute;
+            bottom: 0;
+            z-index: 1;
+        }
+
+        .cpr-pressure-shockwave {
+            position: absolute;
+            bottom: 10px;
+            width: 170px;
+            height: 40px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            transform: rotateX(70deg) scale(0.2);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 0;
+            animation: cprShockwaveEmit 1.0s linear infinite;
+        }
+
+        @keyframes cprCompressPiston {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            28% {
+                transform: translateY(38px);
+            }
+
+            33% {
+                transform: translateY(40px);
+            }
+
+            48% {
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes cprShockwaveEmit {
+
+            0%,
+            27% {
+                transform: rotateX(70deg) scale(0.15);
+                opacity: 0;
+            }
+
+            30% {
+                transform: rotateX(70deg) scale(0.2);
+                opacity: 0.9;
+            }
+
+            75% {
+                transform: rotateX(70deg) scale(1.3);
+                opacity: 0;
+            }
+
+            100% {
+                transform: rotateX(70deg) scale(1.3);
+                opacity: 0;
+            }
+        }
+
+        /* 6 & 7. Connected Ecosystem Neural grid (Vision & Mission) */
+        .vision-mission-grid-container {
+            width: 100%;
+            height: 340px;
+            margin-top: 3.5rem;
+            border: 1px dashed rgba(0, 245, 212, 0.22);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(1, 5, 12, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .eco-node {
+            position: absolute;
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            background: rgba(10, 38, 71, 0.7);
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 20px rgba(0, 245, 212, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: var(--text-main);
+            z-index: 2;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .eco-node:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 35px var(--primary);
+            background: rgba(0, 245, 212, 0.1);
+        }
+
+        .eco-node i {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+            filter: drop-shadow(0 0 5px var(--primary));
+        }
+
+        .eco-node.central-cloud-hub {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, rgba(10, 132, 255, 0.8) 0%, #030a16 100%);
+            border-color: var(--secondary);
+            box-shadow: 0 0 35px rgba(10, 132, 255, 0.4);
+        }
+
+        .eco-node.central-cloud-hub i {
+            color: #fff;
+            font-size: 2.5rem;
+            filter: drop-shadow(0 0 8px var(--secondary));
+        }
+
+        .node-line-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .node-line-svg line {
+            stroke: rgba(0, 245, 212, 0.25);
+            stroke-width: 1.5;
+            stroke-dasharray: 6 6;
+            animation: dashNetworkFlow 35s linear infinite;
+        }
+
+        @keyframes dashNetworkFlow {
+            to {
+                stroke-dashoffset: -1000;
+            }
+        }
+
+        /* 8. Why Cure Link Feature Cards Grid */
+        .why-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .why-glow-card {
+            padding: 3rem;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .why-glow-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .why-glow-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(0, 245, 212, 0.4);
+            box-shadow: 0 30px 60px rgba(0, 245, 212, 0.12), inset 0 0 25px rgba(0, 245, 212, 0.08);
+        }
+
+        .why-glow-card:hover::before {
+            opacity: 1;
+        }
+
+        .why-card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: rgba(0, 245, 212, 0.08);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .why-glow-card:hover .why-card-icon {
+            background: var(--primary);
+            color: var(--bg-dark);
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 0 15px rgba(0, 245, 212, 0.3);
+        }
+
+        .why-glow-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+        }
+
+        .why-glow-card p {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* 9. Final Closing Atmosphere styles */
+        .cinematic-outro-container {
+            position: relative;
+            padding: 150px 0;
+            text-align: center;
+            background: radial-gradient(circle at center, rgba(0, 245, 212, 0.05) 0%, transparent 65%);
+            overflow: hidden;
+        }
+
+        .cinematic-outro-container .ecg-line-static {
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent 0%, var(--primary) 50%, transparent 100%);
+            box-shadow: 0 0 15px var(--primary);
+            opacity: 0.5;
+            animation: movingECGTrace 8s infinite linear;
+            margin: 4.5rem 0;
+        }
+
+        @keyframes movingECGTrace {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        .outro-floating-particle {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--primary);
+            opacity: 0.2;
+            animation: outroFloat 10s infinite ease-in-out;
+        }
+
+        @keyframes outroFloat {
+            0% {
+                transform: translateY(120px) translateX(0) scale(0.8);
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 0.45;
+            }
+
+            100% {
+                transform: translateY(-180px) translateX(40px) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Custom Leaflet Dark Tiles and Markers */
+        .custom-patient-marker, .custom-hospital-marker, .custom-ambulance-marker {
+            background: none !important;
+            border: none !important;
+        }
+
+        /* SOS Step Stepper Timeline */
+        .dispatch-step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 12px;
+            opacity: 0.4;
+            transition: opacity 0.5s ease;
+        }
+
+        .dispatch-step.active {
+            opacity: 1;
+        }
+
+        .dispatch-step-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            position: relative;
+        }
+
+        .dispatch-step.active .dispatch-step-dot {
+            background: var(--primary);
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        .dispatch-step.active.warning .dispatch-step-dot {
+            background: var(--danger);
+            box-shadow: 0 0 8px var(--danger);
+        }
+
+        /* CPR rhythm guide UI components */
+        #cpr-metronome-ring {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.1s ease;
+        }
+
+        #cpr-metronome-core {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.1s ease;
+        }
+
+        /* High-tech Auth Modal Panel styles */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(1, 5, 12, 0.85);
+            backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close-btn:hover {
+            color: #fff;
+        }
+
+        .auth-tabs .tab-btn {
+            border: none;
+            background: none;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Outfit';
+            padding-bottom: 8px;
+            border-bottom: 2px solid transparent;
+        }
+
+        .auth-tabs .tab-btn.active {
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(0, 245, 212, 0.4);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .auth-tabs .tab-btn:hover {
+            color: #fff;
+        }
+
+        #biometric-trigger {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            background: rgba(0, 245, 212, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        #biometric-trigger:hover {
+            border-color: #ff375f !important;
+            box-shadow: 0 0 25px rgba(255, 55, 95, 0.3);
+            background: rgba(255, 55, 95, 0.08) !important;
+        }
+
+        #biometric-trigger:hover i {
+            color: #ff375f !important;
+        }
+
+        @keyframes laserSweep {
+            0% { top: 0; opacity: 1; }
+            50% { top: 90px; opacity: 1; }
+            100% { top: 0; opacity: 1; }
+        }
+
+        .auth-card {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .auth-dropdown-popover a {
+            padding: 12px 16px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            display: block;
+        }
+
+        .auth-dropdown-popover a:last-child {
+            border-bottom: none;
+        }
+
+        .auth-dropdown-popover a:hover {
+            background: rgba(0, 245, 212, 0.1) !important;
+            color: var(--primary) !important;
+        }
+
+        @keyframes pulse-opacity {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Responsive Layout fixes */
+        @media (max-width: 1024px) {
+            .why-cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .section-title-futuristic {
+                font-size: 2.3rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .why-cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-header-centered h2 {
+                font-size: 2.2rem;
+            }
+
+            .about-section .grid {
+                grid-template-columns: 1fr !important;
+                gap: 3rem !important;
+            }
+
+            .about-hero {
+                padding-top: 140px;
+                padding-bottom: 80px;
+            }
+
+            .about-hero h1 {
+                font-size: 3rem !important;
+            }
+
+            .section-title-futuristic {
+                justify-content: center;
+            }
+        }
+
+        .blood-bank-droplet {
+            background: linear-gradient(135deg, #ff375f 0%, #ff5e82 50%, #a80022 100%) !important;
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+            filter: drop-shadow(0 0 12px rgba(255, 55, 95, 0.85)) !important;
+            animation: bloodDropPulse 2s infinite ease-in-out;
+            display: inline-block;
+        }
+
+        @keyframes bloodDropPulse {
+            0%, 100% {
+                filter: drop-shadow(0 0 8px rgba(255, 55, 95, 0.7));
+                transform: scale(1);
+            }
+            50% {
+                filter: drop-shadow(0 0 18px rgba(255, 55, 95, 1));
+                transform: scale(1.1);
+            }
+        }
+
+        /* Cyberpunk Leaflet Maps Integration */
+        #contact-map, #emergency-map {
+            border: 1px solid var(--glass-border) !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 245, 212, 0.08) !important;
+            border-radius: 16px !important;
+            background-color: #030a16 !important;
+            position: relative;
+            overflow: hidden !important;
+        }
+
+        /* Neon-Cyan Map Color Filter for Cybernetic Aesthetic */
+        .leaflet-tile {
+            filter: brightness(0.65) sepia(100%) hue-rotate(145deg) saturate(280%) contrast(1.2) !important;
+        }
+
+        /* CRT Holographic Scanline Overlay */
+        #contact-map::after, #emergency-map::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 245, 212, 0.08) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+            z-index: 400; /* Above tiles, below markers & controls */
+            opacity: 0.25;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Active Radar Sweep Line Animation */
+        @keyframes scanline-sweep {
+            0% {
+                top: -10px;
+            }
+            100% {
+                top: 100%;
+            }
+        }
+
+        #contact-map::before, #emergency-map::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(to bottom, transparent, rgba(0, 245, 212, 0.25), transparent);
+            pointer-events: none;
+            z-index: 401;
+            animation: scanline-sweep 6s linear infinite;
+        }
+
+        .leaflet-popup-content-wrapper {
+            background: rgba(5, 14, 28, 0.88) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            border: 1px solid rgba(0, 245, 212, 0.3) !important;
+            box-shadow: 0 0 20px rgba(0, 245, 212, 0.25) !important;
+            color: #fff !important;
+            border-radius: 12px !important;
+            font-family: 'Tajawal', 'Inter', sans-serif !important;
+            padding: 5px !important;
+        }
+
+        .leaflet-popup-content {
+            margin: 10px 14px !important;
+            line-height: 1.4 !important;
+            font-size: 0.85rem !important;
+        }
+
+        .leaflet-popup-content b {
+            color: var(--primary) !important;
+            text-shadow: 0 0 5px rgba(0, 245, 212, 0.3);
+            font-family: 'Outfit', sans-serif !important;
+        }
+
+        .leaflet-popup-tip {
+            background: rgba(5, 14, 28, 0.88) !important;
+            border-left: 1px solid rgba(0, 245, 212, 0.3) !important;
+            border-bottom: 1px solid rgba(0, 245, 212, 0.3) !important;
+            box-shadow: none !important;
+        }
+
+        .leaflet-bar {
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            background: rgba(5, 14, 28, 0.8) !important;
+            backdrop-filter: blur(8px) !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5) !important;
+            border-radius: 8px !important;
+            overflow: hidden;
+        }
+
+        .leaflet-bar a {
+            background-color: transparent !important;
+            color: var(--primary) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+            transition: all 0.3s ease;
+        }
+
+        .leaflet-bar a:hover {
+            background-color: rgba(0, 245, 212, 0.15) !important;
+            color: #fff !important;
+            text-shadow: 0 0 8px #00F5D4;
+            box-shadow: inset 0 0 10px rgba(0, 245, 212, 0.3);
+        }
+
+        /* Custom Map Marker CSS Classes for Cyber Theme */
+        .custom-patient-marker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .custom-patient-marker .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff375f;
+            border: 2px solid #fff;
+            box-shadow: 0 0 10px #ff375f;
+            position: relative;
+            z-index: 2;
+        }
+        .custom-patient-marker .pulse {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid #ff375f;
+            box-shadow: 0 0 8px #ff375f;
+            animation: radar-pulse 1.8s ease-out infinite;
+            z-index: 1;
+            opacity: 0;
+        }
+
+        .custom-hospital-marker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .custom-hospital-marker .icon-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #00f5d4;
+            border: 2px solid #fff;
+            box-shadow: 0 0 12px #00f5d4;
+        }
+        .custom-hospital-marker i {
+            color: #01050c;
+            font-size: 10px;
+        }
+
+        .custom-ambulance-marker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .custom-ambulance-marker .icon-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ff375f;
+            border: 2px solid #fff;
+            box-shadow: 0 0 15px #ff375f;
+            animation: ambulance-bounce 0.5s infinite alternate;
+        }
+        .custom-ambulance-marker i {
+            color: #fff;
+            font-size: 11px;
+        }
+
+        .custom-user-marker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .custom-user-marker .dot-container {
+            width: 24px;
+            height: 24px;
+            background-color: rgba(0, 245, 212, 0.15);
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px var(--primary);
+            animation: heartBeat 2s infinite;
+        }
+        .custom-user-marker .center-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #fff;
+            border-radius: 50%;
+        }
+
+        .custom-partner-marker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .custom-partner-marker .dot {
+            width: 16px;
+            height: 16px;
+            background-color: var(--primary);
+            border: 2px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--primary);
+            animation: heartBeat 3.5s infinite;
+        }
+        .custom-partner-marker .pulse {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--primary);
+            animation: radar-pulse 2.2s ease-out infinite;
+            opacity: 0;
+        }
+
+        @keyframes radar-pulse {
+            0% {
+                transform: scale(0.6);
+                opacity: 0.9;
+            }
+            100% {
+                transform: scale(2.4);
+                opacity: 0;
+            }
+        }
+
+        @keyframes ambulance-bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-4px); }
+        }
+
+        /* Light Mode Adaptive Overrides for Map Elements */
+        body.light-mode .leaflet-tile {
+            filter: brightness(1.02) contrast(0.98) saturate(0.85) !important;
+        }
+        body.light-mode #contact-map, body.light-mode #emergency-map {
+            background-color: #f0f4f8 !important;
+            border: 1px solid rgba(2, 128, 144, 0.2) !important;
+            box-shadow: 0 8px 32px 0 rgba(10, 38, 71, 0.06) !important;
+        }
+        body.light-mode #contact-map::after, body.light-mode #emergency-map::after,
+        body.light-mode #contact-map::before, body.light-mode #emergency-map::before {
+            display: none !important;
+        }
+        body.light-mode .leaflet-popup-content-wrapper {
+            background: rgba(255, 255, 255, 0.98) !important;
+            border: 1px solid rgba(2, 128, 144, 0.35) !important;
+            box-shadow: 0 4px 20px rgba(10, 38, 71, 0.12) !important;
+            color: #002D40 !important;
+        }
+        body.light-mode .leaflet-popup-content b {
+            color: #028090 !important;
+            text-shadow: none !important;
+        }
+        body.light-mode .leaflet-popup-tip {
+            background: rgba(255, 255, 255, 0.98) !important;
+            border-left: 1px solid rgba(2, 128, 144, 0.35) !important;
+            border-bottom: 1px solid rgba(2, 128, 144, 0.35) !important;
+        }
+        body.light-mode .leaflet-bar {
+            border: 1px solid rgba(10, 38, 71, 0.15) !important;
+            background: rgba(255, 255, 255, 0.9) !important;
+            box-shadow: 0 4px 15px rgba(10, 38, 71, 0.08) !important;
+        }
+        body.light-mode .leaflet-bar a {
+            color: #028090 !important;
+            border-bottom: 1px solid rgba(10, 38, 71, 0.1) !important;
+        }
+        body.light-mode .leaflet-bar a:hover {
+            background-color: rgba(2, 128, 144, 0.1) !important;
+            color: #002D40 !important;
+            text-shadow: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Light Mode Markers Adaptive Style */
+        body.light-mode .custom-patient-marker .dot {
+            border-color: #fff;
+            box-shadow: 0 0 8px rgba(216, 27, 96, 0.4);
+        }
+        body.light-mode .custom-hospital-marker .icon-box {
+            background: #028090;
+            border-color: #fff;
+            box-shadow: 0 0 8px rgba(2, 128, 144, 0.3);
+        }
+        body.light-mode .custom-hospital-marker i {
+            color: #fff;
+        }
+        body.light-mode .custom-ambulance-marker .icon-box {
+            background: #D81B60;
+            border-color: #fff;
+            box-shadow: 0 0 8px rgba(216, 27, 96, 0.3);
+        }
+        body.light-mode .custom-user-marker .dot-container {
+            background-color: rgba(2, 128, 144, 0.1);
+            border-color: #028090;
+            box-shadow: 0 0 10px rgba(2, 128, 144, 0.2);
+        }
+        body.light-mode .custom-user-marker .center-dot {
+            background-color: #028090;
+        }
+        body.light-mode .custom-partner-marker .dot {
+            background-color: #028090;
+            border-color: #fff;
+            box-shadow: 0 0 10px rgba(2, 128, 144, 0.2);
+        }
+        body.light-mode .custom-partner-marker .pulse {
+            border-color: #028090;
+        }
+    </style>
+</head>
+
+<body class="fade-in">
+    <!-- Preloader displaying briefing state -->
+    <div id="preloader">
+        <div class="loader-brand">
+            <div class="ecg-loader"></div>
+            <p style="color: #00f2ff; margin-top: 20px; font-weight: 700; letter-spacing: 5px;">CLINICAL BRIEFING</p>
+        </div>
+    </div>
+
+    <div class="bg-mesh"></div>
+    <div class="bg-grid"></div>
+
+    <!-- Sticky Navigation Bar -->
+    <nav id="navbar">
+        <div class="container">
+            <a href="#hero" class="logo" style="display: flex; align-items: center; gap: 10px;">
+                <span>CURE<span>LINK</span></span>
+            </a>
+            <ul class="nav-links">
+                <li class="dropdown">
+                    <a href="#" class="dropdown-trigger">Clinical Modules <i class="fas fa-chevron-down" style="font-size: 0.8rem;"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="#sos"><i class="fas fa-truck-medical"></i> SOS System</a></li>
+                        <li><a href="#bloodbank"><i class="fas fa-droplet"></i> Blood Bank</a></li>
+                        <li><a href="#monitoring"><i class="fas fa-heart-pulse"></i> Health Monitoring</a></li>
+                        <li><a href="#cpr"><i class="fas fa-battery-three-quarters"></i> CPR Device</a></li>
+                    </ul>
+                </li>
+                <li><a href="#about" class="active">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+                
+                <!-- Theme and Language switches -->
+                <li><button id="theme-toggle" class="nav-icon-btn" title="Toggle Theme"><i class="fas fa-moon"></i></button></li>
+                <li><button id="lang-toggle" class="nav-icon-btn" style="font-weight: 700; font-size: 0.8rem; font-family: 'Outfit', sans-serif;" title="Switch Language">AR</button></li>
+                <li><button onclick="openAuthModal()" id="signup-nav-btn" class="btn btn-primary" style="padding: 10px 22px; border-radius: 50px; display: inline-block; white-space: nowrap; border: none; cursor: pointer;">Sign Up / Log In</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- SECTION 1: Hero Section (originally from about.html but styled with active canvas) -->
+    <section id="hero" class="about-hero">
+        <div class="container">
+            <div class="hologram-shield-container reveal">
+                <div class="hologram-ring-dashed"></div>
+                <div class="hologram-ring-solid"></div>
+                <div class="hologram-shield">
+                    <i class="fas fa-network-wired"></i>
+                </div>
+            </div>
+            
+            <h1 class="reveal reveal-delayed-1" style="font-size: 4.8rem; margin-bottom: 2rem; background: linear-gradient(135deg, #fff 40%, var(--primary) 100%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                Cure Link – Smart Healthcare <span class="typing-text"></span>
+            </h1>
+
+            <div class="grid" style="grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: center; width: 100%; margin-top: 3rem; text-align: left;">
+                <div class="glass reveal reveal-delayed-2" style="padding: 3rem; border-radius: 16px; height: 100%; display: flex; flex-direction: column; justify-content: center;">
+                    <span class="tag">AI-POWERED HEALTHCARE</span>
+                    <p style="font-size: 1.2rem; color: var(--text-dim); line-height: 1.8; margin-bottom: 2rem;">
+                        Cure Link is an integrated smart digital healthcare platform aimed at improving emergency response speed and medical services efficiency by merging multiple advanced systems in one unified environment.
+                    </p>
+                    <div style="display: flex; gap: 1.5rem;">
+                        <a href="#sos" class="btn btn-primary">Emergency SOS</a>
+                        <button onclick="openAuthModal()" class="btn btn-outline">Sign Up / Log In</button>
+                    </div>
+                </div>
+                <div class="reveal reveal-delayed-2">
+                    <!-- Real-time Telemetry Card Overlayed -->
+                    <div class="glass glow-border" style="width: 100%; max-width: 380px; padding: 25px; margin: 0 auto; pointer-events: auto;">
+                        <div style="font-size: 0.8rem; color: var(--primary); letter-spacing: 2px; font-weight: 600; margin-bottom: 15px; text-transform: uppercase;">
+                            <i class="fas fa-chart-line" style="color: var(--primary); margin-right: 5px;"></i> Real-time Telemetry
+                        </div>
+                        <div class="ecg-display" style="height: 120px; background: rgba(10,38,71,0.4); border-radius: 15px; margin-bottom: 20px; position: relative; overflow: hidden; border: 1px solid var(--glass-border);">
+                            <canvas id="hero-ecg" style="width: 100%; height: 100%; display: block;"></canvas>
+                            <div style="position: absolute; top: 15px; right: 20px; text-align: right;">
+                                <span style="display: block; font-size: 2.2rem; font-weight: 700; color: var(--danger); animation: heartBeat 1s infinite; text-shadow: 0 0 10px rgba(255,59,59,0.3);">72</span>
+                                <span style="font-size: 0.75rem; color: var(--text-dim); letter-spacing: 1px;">BPM</span>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="glass" style="padding: 12px; text-align: center; border-radius: 12px; border-color: rgba(255,255,255,0.05); background: rgba(0,0,0,0.2);">
+                                <span style="display: block; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 5px;">SPO2</span>
+                                <span style="font-size: 1.1rem; font-weight: 700; color: var(--success);">98%</span>
+                            </div>
+                            <div class="glass" style="padding: 12px; text-align: center; border-radius: 12px; border-color: rgba(255,255,255,0.05); background: rgba(0,0,0,0.2);">
+                                <span style="display: block; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 5px;">BLOOD PRESS.</span>
+                                <span style="font-size: 1.1rem; font-weight: 700; color: var(--primary);">120/80</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: Statistics Grid Counters -->
+    <section class="stats-section reveal">
+        <div class="container stats-grid" style="padding: 50px 0;">
+            <div class="stat-item">
+                <h2 class="counter" data-target="45">0</h2>
+                <p>Sec Avg. Response</p>
+            </div>
+            <div class="stat-item">
+                <h2 class="counter" data-target="1500">0</h2>
+                <p>Connected Hospitals</p>
+            </div>
+            <div class="stat-item">
+                <h2 class="counter" data-target="120">0</h2>
+                <p>k+ Lives Saved</p>
+            </div>
+            <div class="stat-item">
+                <h2 class="counter" data-target="99">0</h2>
+                <p>% Success Rate</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: About Us (Mission, Vision & Neural Node Graph) -->
+    <section id="about" class="about-section glass-section">
+        <div class="container">
+            <div class="section-header-centered reveal">
+                <span class="tag">Innovative Pillars</span>
+                <h2>About Cure Link</h2>
+                <p style="color: var(--text-dim); font-size: 1.1rem; line-height: 1.6; margin-top: 1rem;">
+                    We integrate digital emergency communication, smart hardware devices, and clinical inventory networks to maximize survival rates.
+                </p>
+            </div>
+
+            <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 4rem; width: 100%;">
+                <div class="glass reveal" style="padding: 4rem; position: relative; display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(0, 245, 212, 0.08); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: var(--primary);">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <h3 style="font-size: 2rem; color: #fff;">Our Vision</h3>
+                    <p style="color: var(--text-dim); line-height: 1.8; font-size: 1rem;">
+                        Cure Link aims to create a fully connected smart healthcare ecosystem where emergency response, AI healthcare systems, hospitals, and medical technologies work together seamlessly. We foresee a world where clinical response lag is non-existent, and medical support serves as a seamless, omnipresent protector of human health.
+                    </p>
+                </div>
+                <div class="glass reveal reveal-delayed-1" style="padding: 4rem; position: relative; display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(10, 132, 255, 0.08); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: var(--secondary);">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <h3 style="font-size: 2rem; color: #fff;">Our Mission</h3>
+                    <p style="color: var(--text-dim); line-height: 1.8; font-size: 1rem;">
+                        Overall, Cure Link combines digital solutions and smart medical devices to deliver a seamless system centered on speed, accuracy, and usability, enhancing healthcare quality and maximizing survival rates in emergencies.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Connected Ecosystem network interactive model -->
+            <div class="vision-mission-grid-container reveal">
+                <svg class="node-line-svg">
+                    <line x1="20%" y1="20%" x2="50%" y2="50%" />
+                    <line x1="80%" y1="20%" x2="50%" y2="50%" />
+                    <line x1="20%" y1="80%" x2="50%" y2="50%" />
+                    <line x1="80%" y1="80%" x2="50%" y2="50%" />
+                </svg>
+                <a href="#sos" class="eco-node" style="top: 10%; left: 10%;"><i class="fas fa-truck-medical"></i> SOS Node</a>
+                <a href="#bloodbank" class="eco-node" style="top: 10%; right: 10%;"><i class="fas fa-droplet"></i> Blood Bank</a>
+                <a href="#hero" class="eco-node central-cloud-hub"><i class="fas fa-brain"></i> Cure Link</a>
+                <a href="#monitoring" class="eco-node" style="bottom: 10%; left: 10%;"><i class="fas fa-heart-pulse"></i> Vital Sync</a>
+                <a href="#cpr" class="eco-node" style="bottom: 10%; right: 10%;"><i class="fas fa-battery-quarter"></i> CPR edge</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: SOS System Section -->
+    <section id="sos" class="about-section">
+        <div class="container">
+            <div class="section-header-centered reveal">
+                <span class="tag" style="background: rgba(255, 55, 95, 0.1); color: var(--emergency-red);">Clinical Dispatch</span>
+                <h2 class="section-title-futuristic emergency-title" style="justify-content: center;"><i class="fas fa-truck-medical"></i> Smart Emergency Response</h2>
+                <p style="color: var(--text-dim); margin-top: 1rem;">
+                    The system features an Emergency SOS module enabling users to send an instant distress request. It automatically determines their GPS coordinates and communicates with the nearest available medical facility, reducing response times and saving lives.
+                </p>
+            </div>
+
+            <div class="grid" style="grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: center; width: 100%;">
+                
+                <!-- Left Column: Interactive SOS Button & Trigger -->
+                <div class="reveal glass" style="padding: 3rem; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 480px; position: relative;">
+                    <div style="position: absolute; top: 20px; left: 20px; display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 12px; height: 12px; background: #00ff88; border-radius: 50%; box-shadow: 0 0 10px #00ff88;"></div>
+                        <span style="font-size: 0.85rem; font-weight: 600; color: #fff;">System Online & Ready</span>
+                    </div>
+
+                    <div class="sos-btn-wrapper" style="position: relative; z-index: 10; margin: 2rem 0;">
+                        <div class="pulse-ring"></div>
+                        <div class="pulse-ring" style="animation-delay: 0.5s;"></div>
+                        <div class="pulse-ring" style="animation-delay: 1s;"></div>
+                        <button id="sos-main-btn" class="sos-btn" style="border: 2px solid var(--emergency-red); background: radial-gradient(circle, #7f1d1d 0%, #450a0a 100%);">SOS</button>
+                    </div>
+
+                    <div id="sos-status" class="glass danger-glow-border" style="width: 100%; max-width: 320px; margin-top: 1rem; padding: 15px 30px; text-align: center; border-radius: 50px; pointer-events: auto;">
+                        <p style="color: var(--text-dim); font-size: 0.85rem;"><i class="fas fa-circle-info"></i> Press and hold for 2 seconds to activate</p>
+                    </div>
+                </div>
+
+                <!-- Right Column: Active Dispatch Map & Live Steps -->
+                <div class="reveal glass" style="padding: 3rem; border-radius: 16px; height: 100%; min-height: 480px;" id="sos-active-panel">
+                    <div style="border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h4 style="color: var(--emergency-red); display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-satellite-dish" style="color: var(--emergency-red);"></i> 
+                            <span>Emergency Telemetry Node</span>
+                        </h4>
+                        <span style="font-size: 0.8rem; font-weight: 700; font-family: monospace; color: var(--text-dim); padding: 4px 8px; background: rgba(255,255,255,0.05); border-radius: 4px;" id="node-status-badge">STANDBY</span>
+                    </div>
+
+                    <!-- Coordinates Grid -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 1.5rem;">
+                        <div class="glass" style="padding: 12px; border-color: rgba(255,255,255,0.05); background: rgba(0,0,0,0.2);">
+                            <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Latitude</span>
+                            <div style="display: flex; align-items: center; gap: 10px; margin-top: 5px;" id="gps-lat-div">
+                                <i class="fas fa-location-arrow" style="color: var(--emergency-red);"></i>
+                                <span style="font-size: 0.9rem; font-family: monospace;" id="gps-lat-val">30.0444° N</span>
+                            </div>
+                        </div>
+                        <div class="glass" style="padding: 12px; border-color: rgba(255,255,255,0.05); background: rgba(0,0,0,0.2);">
+                            <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Longitude</span>
+                            <div style="display: flex; align-items: center; gap: 10px; margin-top: 5px;" id="gps-lng-div">
+                                <i class="fas fa-compass" style="color: var(--emergency-red);"></i>
+                                <span style="font-size: 0.9rem; font-family: monospace;" id="gps-lng-val">31.2357° E</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dispatch Progress Stepper (Visible once SOS active) -->
+                    <div id="dispatch-stepper-container" style="display: none; border: 1px solid var(--glass-border); padding: 1.5rem; border-radius: 15px; background: rgba(255, 55, 95, 0.02); margin-bottom: 1.5rem;">
+                        <div class="dispatch-step" id="step-1">
+                            <div class="dispatch-step-dot"></div>
+                            <span style="font-size: 0.85rem; font-weight: 500;">Securing Clinical AES-256 Link...</span>
+                        </div>
+                        <div class="dispatch-step" id="step-2">
+                            <div class="dispatch-step-dot"></div>
+                            <span style="font-size: 0.85rem; font-weight: 500;">Uploading Emergency Medical File...</span>
+                        </div>
+                        <div class="dispatch-step" id="step-3">
+                            <div class="dispatch-step-dot"></div>
+                            <span style="font-size: 0.85rem; font-weight: 500;">Locking Nearest Responder...</span>
+                        </div>
+                        <div class="dispatch-step warning" id="step-4">
+                            <div class="dispatch-step-dot"></div>
+                            <span style="font-size: 0.85rem; font-weight: 600; color: var(--danger);" id="dispatch-eta-text">Ambulance Intercept: Estimating...</span>
+                        </div>
+                    </div>
+
+                    <!-- Leaflet map container -->
+                    <div id="emergency-map" style="height: 220px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.08); display: none; overflow: hidden; position: relative; z-index: 5;"></div>
+
+                    <!-- Fallback Conic Radar sweep widget -->
+                    <div id="telemetry-fallback-msg">
+                        <div class="radar-widget-container" style="height: 220px;">
+                            <div class="radar-grid"></div>
+                            <div class="radar-crosshair-v"></div>
+                            <div class="radar-crosshair-h"></div>
+                            <div class="radar-sweep-beam"></div>
+                            <div class="radar-ping-center"></div>
+                            <div class="radar-ping-target"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: Smart Blood Bank Section -->
+    <section id="bloodbank" class="about-section glass-section">
+        <div class="container">
+            <div class="section-header-centered reveal">
+                <span class="tag">Inventory Intelligence</span>
+                <h2 class="section-title-futuristic" style="justify-content: center;"><i class="fas fa-droplet blood-bank-droplet"></i> Smart Blood Bank Management</h2>
+                <p style="color: var(--text-dim); margin-top: 1rem;">
+                    The platform also includes an integrated Blood Bank management module. This allows users to query blood group stock levels in hospitals and communicate directly with active donors, speeding up supply during critical shortages.
+                </p>
+            </div>
+
+            <div class="grid" style="grid-template-columns: 1fr 1.2fr; gap: 4rem; align-items: center; width: 100%;">
+                
+                <!-- Left Column: Floating Cells & Stock Tickers -->
+                <div class="reveal">
+                    <div class="blood-bank-visual-container">
+                        <div class="blood-cells-flow-layer" id="blood-cells-flow"></div>
+                        <div class="blood-analytics-overlay">
+                            <div class="overlay-card-mini">
+                                <span style="font-size: 0.7rem; text-transform: uppercase; color: var(--text-dim); font-family: monospace;">Inventory Node #A-2</span>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                                    <span style="font-weight: 700; color: #fff;">O- Negative</span>
+                                    <span style="font-size: 0.8rem; color: var(--emergency-red); font-weight: 700;">LOW</span>
+                                </div>
+                                <div class="neon-bar-bg">
+                                    <div class="neon-bar-fill red-fill" style="width: 25%;"></div>
+                                </div>
+                            </div>
+                            <div class="overlay-card-mini bottom-card">
+                                <span style="font-size: 0.7rem; text-transform: uppercase; color: var(--text-dim); font-family: monospace;">Emergency Broadcast</span>
+                                <div style="display: flex; gap: 10px; align-items: center; margin-top: 8px;">
+                                    <i class="fas fa-droplet" style="color: var(--emergency-red); animation: heartBeat 1.5s infinite;"></i>
+                                    <div style="font-size: 0.8rem; color: #fff;">Surgeon Request (AB+)</div>
+                                </div>
+                                <span style="font-size: 0.65rem; color: var(--primary); margin-top: 5px; display: block; font-family: monospace;">Matches notified nearby...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Real-Time Availability & Donors Grid -->
+                <div class="reveal glass" style="padding: 3rem; border-radius: 16px; height: 100%; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div style="border-bottom: 1px solid var(--glass-border); padding-bottom: 1.5rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="font-size: 1.3rem;"><i class="fas fa-boxes-stacked" style="color: var(--primary);"></i> Live Storage Inventory</h3>
+                        <span style="font-size: 0.75rem; color: var(--success); font-family: monospace;"><i class="fas fa-circle-check"></i> Connected & Syncing</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                        <!-- A+ -->
+                        <div class="glass" style="padding: 1.5rem; text-align: center; border-radius: 12px; background: rgba(5,14,28,0.4);">
+                            <h3 style="font-size: 1.8rem; color: var(--emergency-red);">A+</h3>
+                            <div style="height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; margin: 12px 0; overflow: hidden;">
+                                <div style="width: 85%; height: 100%; background: var(--emergency-red);"></div>
+                            </div>
+                            <p style="font-size: 0.75rem; color: var(--text-dim);">Supply: Normal</p>
+                            <button onclick="openAuthModal('donor')" class="btn btn-outline" style="margin-top: 15px; width: 100%; padding: 6px; font-size: 0.8rem; border-radius: 8px;">Request</button>
+                        </div>
+                        <!-- O- -->
+                        <div class="glass" style="padding: 1.5rem; text-align: center; border-radius: 12px; background: rgba(5,14,28,0.4); border-color: rgba(255, 55, 95, 0.4);">
+                            <h3 style="font-size: 1.8rem; color: var(--emergency-red);">O-</h3>
+                            <div style="height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; margin: 12px 0; overflow: hidden;">
+                                <div style="width: 15%; height: 100%; background: var(--emergency-red); animation: pulse-opacity 1s infinite;"></div>
+                            </div>
+                            <p style="font-size: 0.75rem; color: var(--emergency-red); font-weight: 700;">Supply: CRITICAL</p>
+                            <button onclick="openAuthModal('donor')" class="btn btn-primary" style="margin-top: 15px; width: 100%; padding: 6px; font-size: 0.8rem; border-radius: 8px;">Donate Now</button>
+                        </div>
+                        <!-- B+ -->
+                        <div class="glass" style="padding: 1.5rem; text-align: center; border-radius: 12px; background: rgba(5,14,28,0.4);">
+                            <h3 style="font-size: 1.8rem; color: var(--emergency-red);">B+</h3>
+                            <div style="height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; margin: 12px 0; overflow: hidden;">
+                                <div style="width: 60%; height: 100%; background: var(--emergency-red);"></div>
+                            </div>
+                            <p style="font-size: 0.75rem; color: var(--text-dim);">Supply: Moderate</p>
+                            <button onclick="openAuthModal('donor')" class="btn btn-outline" style="margin-top: 15px; width: 100%; padding: 6px; font-size: 0.8rem; border-radius: 8px;">Request</button>
+                        </div>
+                        <!-- AB+ -->
+                        <div class="glass" style="padding: 1.5rem; text-align: center; border-radius: 12px; background: rgba(5,14,28,0.4);">
+                            <h3 style="font-size: 1.8rem; color: var(--emergency-red);">AB+</h3>
+                            <div style="height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; margin: 12px 0; overflow: hidden;">
+                                <div style="width: 45%; height: 100%; background: var(--emergency-red);"></div>
+                            </div>
+                            <p style="font-size: 0.75rem; color: var(--text-dim);">Supply: Moderate</p>
+                            <button onclick="openAuthModal('donor')" class="btn btn-outline" style="margin-top: 15px; width: 100%; padding: 6px; font-size: 0.8rem; border-radius: 8px;">Request</button>
+                        </div>
+                    </div>
+
+                    <div class="glass blood-stats-grid" style="padding: 1.5rem; text-align: center; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; border-color: rgba(255,255,255,0.05); background: rgba(0,0,0,0.2); border-radius: 12px;">
+                        <div>
+                            <h4 class="counter" data-target="500" style="font-size: 1.6rem; color: var(--primary);">0</h4>
+                            <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;">Daily Donors</p>
+                        </div>
+                        <div>
+                            <h4 class="counter" data-target="24" style="font-size: 1.6rem; color: var(--primary);">0</h4>
+                            <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;">Hospital Hubs</p>
+                        </div>
+                        <div>
+                            <h4 class="counter" data-target="15000" style="font-size: 1.6rem; color: var(--primary);">0</h4>
+                            <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;">Units Delivered</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: Smart Health Monitoring Section -->
+    <section id="monitoring" class="about-section">
+        <div class="container">
+            <div class="section-header-centered reveal">
+                <span class="tag">Continuous Telemetry</span>
+                <h2 class="section-title-futuristic" style="justify-content: center;"><i class="fas fa-heart-pulse"></i> Smart Health Monitoring</h2>
+                <p style="color: var(--text-dim); margin-top: 1rem;">
+                    Additionally, the system supports periodic Health Monitoring through wearable integration (such as Smartwatches). It continuously tracks users' vitals, helping detect physiological changes early before emergencies arise.
+                </p>
+            </div>
+
+            <div class="grid" style="grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: center; width: 100%;">
+                
+                <!-- Left Column: Live Vitals Dashboard cards -->
+                <div class="reveal glass" style="padding: 3rem; border-radius: 16px; height: 100%; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div style="border-bottom: 1px solid var(--glass-border); padding-bottom: 1.5rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="font-size: 1.3rem;"><i class="fas fa-square-poll-vertical" style="color: var(--primary);"></i> Live Vitals Panel</h3>
+                        <button onclick="openAuthModal('emergency')" class="btn btn-outline" style="padding: 6px 15px; font-size: 0.8rem; border-radius: 30px;"><i class="fas fa-link"></i> Connect Wearable</button>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-bottom: 1.5rem;">
+                        <div class="glass" style="padding: 1.5rem; text-align: center; border-radius: 12px; background: rgba(5,14,28,0.4);">
+                            <div style="font-size: 1.8rem; color: var(--primary); margin-bottom: 10px;"><i class="fas fa-lungs"></i></div>
+                            <span style="font-size: 0.8rem; color: var(--text-dim); display: block; margin-bottom: 5px;">Oxygen</span>
+                            <h3 style="font-size: 1.8rem; font-family: monospace; color: #fff;">98 <span style="font-size: 0.8rem; color: var(--text-dim);">%</span></h3>
+                            <p style="color: var(--success); font-weight: 600; font-size: 0.7rem; margin-top: 5px;">Excellent</p>
+                        </div>
+                        <div class="glass" style="padding: 1.5rem; text-align: center; border-radius: 12px; background: rgba(5,14,28,0.4);">
+                            <div style="font-size: 1.8rem; color: var(--primary); margin-bottom: 10px;"><i class="fas fa-droplet"></i></div>
+                            <span style="font-size: 0.8rem; color: var(--text-dim); display: block; margin-bottom: 5px;">Blood Press</span>
+                            <h3 style="font-size: 1.8rem; font-family: monospace; color: #fff;">120/80</h3>
+                            <p style="color: var(--success); font-weight: 600; font-size: 0.7rem; margin-top: 5px;">Perfect</p>
+                        </div>
+                        <div class="glass" style="padding: 1.5rem; text-align: center; border-radius: 12px; background: rgba(5,14,28,0.4);">
+                            <div style="font-size: 1.8rem; color: var(--primary); margin-bottom: 10px;"><i class="fas fa-thermometer-half"></i></div>
+                            <span style="font-size: 0.8rem; color: var(--text-dim); display: block; margin-bottom: 5px;">Body Temp</span>
+                            <h3 style="font-size: 1.8rem; font-family: monospace; color: #fff;">36.6 <span style="font-size: 0.8rem; color: var(--text-dim);">°C</span></h3>
+                            <p style="color: var(--success); font-weight: 600; font-size: 0.7rem; margin-top: 5px;">Stable</p>
+                        </div>
+                    </div>
+
+                    <div class="glass" style="padding: 1.5rem; background: rgba(255, 255, 255, 0.03); border-radius: 12px; border-color: rgba(255,255,255,0.05);">
+                        <h4 style="margin-bottom: 8px; font-size: 0.9rem; color: #fff;"><i class="fas fa-bell-circle-exclamation" style="color: var(--primary); margin-right: 5px;"></i> Diagnostic Stream</h4>
+                        <p style="font-size: 0.85rem; color: var(--text-dim); line-height: 1.5;">
+                            "Resting heart rate slightly higher than normal. Recommendation: Increase hydration and monitor for 24h."
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Column: Real-time Smartwatch Bezel & ECG trace -->
+                <div class="reveal">
+                    <div class="health-telemetry-container">
+                        <div class="vital-badge-ticker">NODE: VITAL_SYNC</div>
+                        <div class="smartwatch-render-container">
+                            <div class="smartwatch-bezel-outer"></div>
+                            <div class="smartwatch-bezel-dashed"></div>
+                            <div class="smartwatch-bezel">
+                                <div class="watch-heart-rate"><i class="fas fa-heart" style="color: var(--danger); animation: heartBeat 1s infinite;"></i> <span id="watch-hr-val">72</span></div>
+                                <span style="font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; margin-top: 5px; font-family: monospace;">BPM / PULSE</span>
+                                <div style="display: flex; gap: 10px; margin-top: 15px; font-size: 0.7rem; font-family: monospace; color: var(--primary);">
+                                    <span>SPO2: <span id="watch-spo2-val">98%</span></span>
+                                    <span>BP: 120/80</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="telemetry-ecg-canvas-card">
+                            <canvas id="about-ecg" style="width: 100%; height: 100%;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 7: Smart CPR Device Section -->
+    <section id="cpr" class="about-section glass-section">
+        <div class="container">
+            <div class="section-header-centered reveal">
+                <span class="tag">Edge Medical Hardware</span>
+                <h2 class="section-title-futuristic" style="justify-content: center;"><i class="fas fa-battery-three-quarters"></i> Smart CPR Device</h2>
+                <p style="color: var(--text-dim); margin-top: 1rem;">
+                    Furthermore, the project features an offline Smart CPR Device designed to perform cardiac resuscitations independently of the digital platform. This device provides immediate intervention in critical environments even without an internet connection.
+                </p>
+            </div>
+
+            <div style="max-width: 600px; margin: 0 auto; width: 100%;">
+                
+                <!-- Interactive metronome guide -->
+                <div class="reveal glass" style="padding: 3rem; border-radius: 16px; position: relative; display: flex; flex-direction: column; gap: 1.5rem; height: 100%;">
+                    <div style="position: absolute; inset: 0; background: radial-gradient(circle, rgba(0,242,255,0.03) 0%, transparent 70%); pointer-events: none;"></div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem; margin-bottom: 0.5rem;">
+                        <h3 style="font-size: 1.3rem;"><i class="fas fa-wave-square" style="color: var(--primary);"></i> CPR Rhythm Metronome</h3>
+                        <span id="metronome-rate-status" class="tag" style="background: rgba(255,255,255,0.05); color: var(--text-dim); border: 1px solid rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem;">Inactive</span>
+                    </div>
+
+                    <!-- Metronome pulsing rings -->
+                    <div style="display: flex; align-items: center; justify-content: center; margin: 1rem 0;">
+                        <!-- Pulsing metronome ring -->
+                        <div id="cpr-metronome-ring">
+                            <div id="cpr-metronome-core"></div>
+                        </div>
+                    </div>
+
+                    <!-- Readout display -->
+                    <div class="glass" style="padding: 1.2rem; text-align: center; border-color: rgba(255,255,255,0.05); background: rgba(2, 6, 14, 0.4); border-radius: 12px;">
+                        <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 5px;">Rhythm Accuracy Score</div>
+                        <h2 id="cpr-bpm-score" style="font-size: 2.2rem; color: #fff; font-family: monospace; text-shadow: 0 0 10px rgba(255,255,255,0.1);">110 <span style="font-size: 0.9rem; color: var(--text-dim);">BPM</span></h2>
+                        <p id="cpr-accuracy-text" style="color: var(--text-dim); font-size: 0.85rem; font-weight: 600; margin-top: 5px;">Metronome inactive. Sync compressions.</p>
+                    </div>
+
+                    <!-- Controls -->
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <button id="metronome-toggle-btn" onclick="toggleCPRMetronome()" class="btn btn-primary" style="width: 100%; padding: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; border: none;">
+                            <i class="fas fa-play"></i> Initiate Rhythm Metronome (110 BPM)
+                        </button>
+                        <button id="compression-tap-btn" onmousedown="handleCompressionTap()" class="btn btn-outline" style="width: 100%; padding: 15px; border-color: var(--danger); color: #fff; background: rgba(255, 55, 95, 0.05); font-weight: 700; cursor: pointer;">
+                            <i class="fas fa-hand-fist"></i> TAP COMPRESSION (OR PRESS SPACEBAR)
+                        </button>
+                    </div>
+
+                    <p style="font-size: 0.75rem; color: var(--text-dim); text-align: center;"><i class="fas fa-info-circle"></i> Sync your compressions with the green flashing metronome ring.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 8: Why Cure Link (Unique Features) -->
+    <section class="about-section">
+        <div class="container">
+            <div class="section-header-centered reveal">
+                <span class="tag">Operational Superiority</span>
+                <h2>Why Cure Link is Unique</h2>
+                <p style="color: var(--text-dim); font-size: 1.1rem; line-height: 1.6;">
+                    An unparalleled convergence of high-performance technologies, offline diagnostic resilience, and optimized clinical networks.
+                </p>
+            </div>
+
+            <div class="why-cards-grid">
+                <div class="why-glow-card reveal">
+                    <div class="why-card-icon"><i class="fas fa-bolt"></i></div>
+                    <h3>Faster Emergency Response</h3>
+                    <p>Direct paramedic channel overrides bypass standard manual call delays, reducing critical dispatch lag by up to 40%.</p>
+                </div>
+                <div class="why-glow-card reveal reveal-delayed-1">
+                    <div class="why-card-icon"><i class="fas fa-microchip"></i></div>
+                    <h3>AI-Powered Healthcare</h3>
+                    <p>Continuous cloud and edge analysis monitors vital drift thresholds, warning medical personnel before clinical distress occurs.</p>
+                </div>
+                <div class="why-glow-card reveal reveal-delayed-2">
+                    <div class="why-card-icon"><i class="fas fa-mobile-screen"></i></div>
+                    <h3>Real-Time Monitoring</h3>
+                    <p>Connected wearable companion apps log continuous biometric metrics into medical archives securely.</p>
+                </div>
+                <div class="why-glow-card reveal">
+                    <div class="why-card-icon"><i class="fas fa-network-wired"></i></div>
+                    <h3>Smart Blood Network</h3>
+                    <p>Real-time cross-regional inventory tracking synchronizes matched donor pipelines with active surgical wards instantaneously.</p>
+                </div>
+                <div class="why-glow-card reveal reveal-delayed-1">
+                    <div class="why-card-icon"><i class="fas fa-battery-three-quarters"></i></div>
+                    <h3>Intelligent Medical Devices</h3>
+                    <p>Offline hardware units deliver high-precision automatic cardiac resuscitations with zero dependent network requirements.</p>
+                </div>
+                <div class="why-glow-card reveal reveal-delayed-2">
+                    <div class="why-card-icon"><i class="fas fa-fingerprint"></i></div>
+                    <h3>Advanced Healthcare Tech</h3>
+                    <p>End-to-end AES-256 military-grade encryption safeguards biometric profiles while syncing secure emergency routing lines.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 9: Contact Us & FAQ & Global Network Map -->
+    <section id="contact" class="about-section glass-section">
+        <div class="container">
+            <div class="section-header-centered reveal">
+                <span class="tag">Get In Touch</span>
+                <h2>We're Here to Help</h2>
+                <p style="color: var(--text-dim); margin-top: 1rem;">
+                    Our team is available 24/7 for technical support, partnership inquiries, and emergency response coordination.
+                </p>
+            </div>
+
+            <div class="grid" style="grid-template-columns: 1fr 1.5fr; gap: 4rem; width: 100%;">
+                
+                <!-- Left Sidebar Details -->
+                <div class="contact-sidebar reveal" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div class="glass" style="padding: 2rem; border-color: rgba(255, 55, 95, 0.3); border-radius: 12px; background: rgba(5,14,28,0.4);">
+                        <h4 style="color: #ff3e3e; margin-bottom: 0.8rem;"><i class="fas fa-phone-volume"></i> Emergency Hotline</h4>
+                        <p style="font-size: 1.5rem; font-weight: 700; color: #fff;">+1 (800) 911-CURE</p>
+                        <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 5px;">Immediate medical dispatch assistance.</p>
+                    </div>
+                    <div class="glass" style="padding: 2rem; border-radius: 12px; background: rgba(5,14,28,0.4);">
+                        <h4 style="margin-bottom: 1.2rem; color: #fff;">Contact Details</h4>
+                        <div style="display: flex; flex-direction: column; gap: 1.2rem; font-size: 0.9rem;">
+                            <div style="display: flex; gap: 15px;">
+                                <i class="fas fa-envelope" style="color: var(--primary); margin-top: 4px;"></i>
+                                <span>support@curelink.med</span>
+                            </div>
+                            <div style="display: flex; gap: 15px;">
+                                <i class="fas fa-location-dot" style="color: var(--primary); margin-top: 4px;"></i>
+                                <span>206 El-Teseen St, New Cairo, Egypt</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass" style="padding: 2rem; border-radius: 12px; background: rgba(5,14,28,0.4);">
+                        <h4 style="margin-bottom: 1rem; color: #fff;">Social Network</h4>
+                        <div style="display: flex; gap: 1rem;">
+                            <a href="#" class="glass" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%;"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="glass" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%;"><i class="fab fa-linkedin"></i></a>
+                            <a href="#" class="glass" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%;"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Form Box -->
+                <div class="contact-form-wrapper glass reveal" style="padding: 3rem; border-radius: 16px;">
+                    <form class="contact-form" style="display: flex; flex-direction: column; gap: 1.5rem;" onsubmit="handleContactSubmit(event)">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-size: 0.8rem; color: var(--text-dim);">Full Name</label>
+                                <input type="text" class="glass" style="padding: 12px; border-radius: 8px; color: #fff; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);" required placeholder="e.g. Connor">
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-size: 0.8rem; color: var(--text-dim);">Email Address</label>
+                                <input type="email" class="glass" style="padding: 12px; border-radius: 8px; color: #fff; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);" required placeholder="e.g. user@gmail.com">
+                            </div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <label style="font-size: 0.8rem; color: var(--text-dim);">Subject</label>
+                            <input type="text" class="glass" style="padding: 12px; border-radius: 8px; color: #fff; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);" required placeholder="How can we help?">
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <label style="font-size: 0.8rem; color: var(--text-dim);">Message</label>
+                            <textarea class="glass" rows="4" style="padding: 12px; border-radius: 8px; color: #fff; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);" required placeholder="Enter details..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; border: none; cursor: pointer; padding: 12px;">Send Secure Message</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- FAQ Section -->
+            <div style="margin-top: 5rem;">
+                <div class="section-header-centered reveal" style="margin-bottom: 3rem;">
+                    <h2>Frequently Asked Questions</h2>
+                </div>
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div class="glass reveal" style="padding: 2rem; border-radius: 12px;">
+                        <h4 style="margin-bottom: 0.8rem; color: var(--primary);">How does the SOS system work?</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-dim);">When triggered, it uses a multi-network GPS sync to find your location and sends your profile to the nearest active ambulance.</p>
+                    </div>
+                    <div class="glass reveal" style="padding: 2rem; border-radius: 12px;">
+                        <h4 style="margin-bottom: 0.8rem; color: var(--primary);">Is my medical data secure?</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-dim);">Yes, all data is encrypted with military-grade AES-256 protocols and stored on private medical-grade servers.</p>
+                    </div>
+                    <div class="glass reveal" style="padding: 2rem; border-radius: 12px;">
+                        <h4 style="margin-bottom: 0.8rem; color: var(--primary);">Can I use it without a smartwatch?</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-dim);">Yes, the SOS system and Blood Bank can be used through our mobile app, though the smartwatch provides real-time vital syncing.</p>
+                    </div>
+                    <div class="glass reveal" style="padding: 2rem; border-radius: 12px;">
+                        <h4 style="margin-bottom: 0.8rem; color: var(--primary);">How do I become a blood donor?</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-dim);">Simply register through the Contact form or the Blood Bank portal. We will notify you when there's a match in your area.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Global Health Map Section -->
+            <div class="reveal" style="margin-top: 5rem;">
+                <div class="section-header" style="text-align: center; margin-bottom: 2rem;">
+                    <span class="tag">Partner Network</span>
+                    <h2 style="font-size: 2.2rem; margin-top: 0.5rem; color: #fff;">Global Emergency Centers</h2>
+                </div>
+                <div id="contact-map" class="glass glow-border" style="height: 400px; width: 100%; border-radius: 16px; position: relative; z-index: 10; overflow: hidden; background: #050d1a;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 10: Final Closing Section -->
+    <section class="cinematic-outro-container glass-section">
+        <div class="outro-floating-particle" style="left: 15%; animation-delay: 0s;"></div>
+        <div class="outro-floating-particle" style="left: 45%; animation-delay: 2s;"></div>
+        <div class="outro-floating-particle" style="left: 80%; animation-delay: 4s;"></div>
+        <div class="outro-floating-particle" style="left: 30%; animation-delay: 6s;"></div>
+        <div class="outro-floating-particle" style="left: 70%; animation-delay: 1s;"></div>
+        <div class="container">
+            <h2 class="reveal" style="font-size: 3.5rem; line-height: 1.2; background: linear-gradient(135deg, #fff 30%, var(--primary) 100%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; max-width: 800px; margin: 0 auto;">
+                The Future of Smart Healthcare Starts Here
+            </h2>
+            <div class="ecg-line-static reveal"></div>
+            <div class="reveal" style="margin-top: 3rem; display: flex; justify-content: center; gap: 2rem;">
+                <button onclick="openAuthModal()" class="btn btn-primary" style="border: none; cursor: pointer;">Sign Up / Log In</button>
+                <a href="#contact" class="btn btn-outline">Consult Operations</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Page links -->
+    <footer>
+        <div class="container">
+            <div class="footer-bottom" style="text-align: center;">
+                <p>&copy; 2026 Cure Link Medical Systems. <a href="#hero" style="color: var(--primary); margin-left: 10px;">Back to Home</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Premium Biometric / Traditional Auth Modal Overlay -->
+    <div id="signup-modal-wrapper" class="modal-backdrop">
+        <div id="signup-modal" class="modal-content glass glow-border auth-card" style="padding: 3rem; border-radius: 16px; width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; position: relative;">
+            <button onclick="closeAuthModal()" class="modal-close-btn">&times;</button>
+            
+            <!-- TAB SWITCHERS -->
+            <div class="auth-tabs" style="display: flex; gap: 1.5rem; margin-bottom: 2rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">
+                <button class="tab-btn active" id="tab-btn-signin" onclick="switchAuthTab('signin')">Sign In</button>
+                <button class="tab-btn" id="tab-btn-signup" onclick="switchAuthTab('signup')">Create Account</button>
+            </div>
+
+            <!-- TAB 1: SIGN IN SECTION -->
+            <div id="signin-section">
+                <form onsubmit="handleAuthSubmit(event, 'signin')" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="font-size: 0.8rem; color: var(--text-dim);">Clinical Email</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-envelope" style="position: absolute; left: 15px; top: 15px; color: var(--primary);"></i>
+                            <input type="email" id="signin-email" class="glass" style="padding: 12px 12px 12px 45px; border-radius: 8px; color: #fff; width: 100%; font-size: 0.9rem; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);" placeholder="doctor@curelink.med" required>
+                        </div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="font-size: 0.8rem; color: var(--text-dim);">Security Keycode</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-lock" style="position: absolute; left: 15px; top: 15px; color: var(--primary);"></i>
+                            <input type="password" id="signin-password" class="glass" style="padding: 12px 12px 12px 45px; border-radius: 8px; color: #fff; width: 100%; font-size: 0.9rem; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);" placeholder="••••••••••••" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem; border: none; cursor: pointer; padding: 12px;">Authenticate Standard Session</button>
+                </form>
+
+                <!-- Biometric Bypass Divider -->
+                <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin: 1.5rem 0;">
+                    <div style="flex: 1; height: 1px; background: var(--glass-border);"></div>
+                    <span style="font-family: monospace; font-size: 0.7rem; color: var(--text-dim); letter-spacing: 2px;">OR SECURE BIOMETRICS</span>
+                    <div style="flex: 1; height: 1px; background: var(--glass-border);"></div>
+                </div>
+
+                <!-- BIOMETRIC HANDPRINT SCANNER -->
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.8rem;">
+                    <div id="biometric-trigger" onclick="runBiometricScan()">
+                        <i class="fas fa-fingerprint" style="font-size: 2.2rem; color: var(--primary); transition: all 0.3s ease;"></i>
+                        <!-- Scan Line -->
+                        <div id="scan-laser-line" style="position: absolute; width: 100%; height: 3px; background: #ff375f; left: 0; top: 0; opacity: 0; box-shadow: 0 0 10px #ff375f; border-radius: 50%;"></div>
+                    </div>
+                    <p id="scanner-status" style="font-family: monospace; font-size: 0.72rem; color: var(--primary); letter-spacing: 2px; text-transform: uppercase;">[Click fingerprint to scan bio-key]</p>
+                </div>
+            </div>
+
+            <!-- TAB 2: CREATE ACCOUNT SECTION -->
+            <div id="signup-section" style="display: none;">
+                <form onsubmit="handleAuthSubmit(event, 'signup')" style="display: flex; flex-direction: column; gap: 1.2rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <label style="font-size: 0.8rem; color: var(--text-dim);">Full Name</label>
+                            <input type="text" id="signup-name" class="glass" style="padding: 12px; border-radius: 8px; color: #fff; font-size: 0.9rem; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);" placeholder="Sarah Connor" required>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 8px; position: relative;">
+                            <label style="font-size: 0.8rem; color: var(--text-dim);">Account Type</label>
+                            
+                            <!-- Hidden select to preserve functionality -->
+                            <select id="signup-type" onchange="toggleSignupFields()" style="display: none;">
+                                <option value="emergency">Emergency User</option>
+                                <option value="donor">Blood Donor</option>
+                                <option value="service">Blood Service User</option>
+                            </select>
+
+                            <!-- Custom styled dropdown trigger -->
+                            <div class="custom-auth-dropdown">
+                                <button type="button" class="auth-dropdown-trigger glass" onclick="toggleAuthDropdown(event)" style="width: 100%; padding: 12px; border-radius: 8px; color: #fff; font-size: 0.9rem; text-align: left; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border: 1px solid var(--glass-border); background: rgba(5, 14, 28, 0.4);">
+                                    <span id="active-account-type">Emergency User</span>
+                                    <i class="fas fa-chevron-down" style="font-size: 0.8rem; color: var(--primary);"></i>
+                                </button>
+                                
+                                <!-- Dropdown popover list -->
+                                <div class="auth-dropdown-popover glass" id="auth-type-dropdown" style="display: none; position: absolute; top: calc(100% + 4px); left: 0; width: 100%; z-index: 100; background: #050e1c; border: 1px solid var(--glass-border); border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                                    <div style="display: flex; flex-direction: column;">
+                                        <a href="#" onclick="selectAccountType('emergency', 'Emergency User', event)">Emergency User</a>
+                                        <a href="#" onclick="selectAccountType('donor', 'Blood Donor', event)">Blood Donor</a>
+                                        <a href="#" onclick="selectAccountType('service', 'Blood Service User', event)">Blood Service User</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="font-size: 0.8rem; color: var(--text-dim);">Clinical Email</label>
+                        <input type="email" id="signup-email" class="glass" style="padding: 12px; border-radius: 8px; color: #fff; font-size: 0.9rem; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);" placeholder="connor@curelink.med" required>
+                    </div>
+
+                    <!-- DYNAMIC FIELDS FOR EMERGENCY USER -->
+                    <div id="emergency-fields" style="display: flex; flex-direction: column; gap: 1.2rem;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-size: 0.8rem; color: var(--text-dim);">Blood Type</label>
+                                <select id="em-blood" class="glass" style="padding: 12px; border-radius: 8px; color: #fff; font-size: 0.9rem; background: #050e1c; border: 1px solid var(--glass-border);">
+                                    <option value="O-">O Negative (O-)</option>
+                                    <option value="O+">O Positive (O+)</option>
+                                    <option value="A+">A Positive (A+)</option>
+                                    <option value="A-">A Negative (A-)</option>
+                                    <option value="B+">B Positive (B+)</option>
+                                    <option value="AB+">AB Positive (AB+)</option>
+                                </select>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-size: 0.8rem; color: var(--text-dim);">Allergies</label>
+                                <input type="text" id="em-allergies" class="glass" style="padding: 12px; border-radius: 8px; color: #fff; font-size: 0.9rem; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);" placeholder="Penicillin, Shellfish">
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-size: 0.8rem; color: var(--text-dim);">Chronic Diseases</label>
+                                <input type="text" id="em-diseases" class="glass" style="padding: 12px; border-radius: 8px; color: #fff; font-size: 0.9rem; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);" placeholder="Heart disease, Asthma">
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-size: 0.8rem; color: var(--text-dim);">Medications</label>
+                                <input type="text" id="em-meds" class="glass" style="padding: 12px; border-radius: 8px; color: #fff; font-size: 0.9rem; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);" placeholder="Beta-blockers, Albuterol">
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-size: 0.8rem; color: var(--text-dim);">Emergency Contact Name</label>
+                                <input type="text" id="em-contact-name" class="glass" style="padding: 12px; border-radius: 8px; color: #fff; font-size: 0.9rem; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);" placeholder="John Connor">
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-size: 0.8rem; color: var(--text-dim);">Emergency Contact Phone</label>
+                                <input type="text" id="em-contact-phone" class="glass" style="padding: 12px; border-radius: 8px; color: #fff; font-size: 0.9rem; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);" placeholder="+1 (800) 555-0199">
+                            </div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <label style="font-size: 0.8rem; color: var(--text-dim);">Medical History Summary</label>
+                            <textarea id="em-history" class="glass" rows="2" style="padding: 12px; border-radius: 8px; color: #fff; font-size: 0.9rem; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);" placeholder="Prior surgery. Family history of hypertension."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- DYNAMIC FIELDS FOR BLOOD DONOR -->
+                    <div id="donor-fields" style="display: none; flex-direction: column; gap: 1.2rem;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-size: 0.8rem; color: var(--text-dim);">Blood Type</label>
+                                <select id="donor-blood" class="glass" style="padding: 12px; border-radius: 8px; color: #fff; font-size: 0.9rem; background: #050e1c; border: 1px solid var(--glass-border);">
+                                    <option value="O-">O Negative (O-)</option>
+                                    <option value="O+">O Positive (O+)</option>
+                                    <option value="A+">A Positive (A+)</option>
+                                    <option value="A-">A Negative (A-)</option>
+                                    <option value="B+">B Positive (B+)</option>
+                                    <option value="AB+">AB Positive (AB+)</option>
+                                </select>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <label style="font-size: 0.8rem; color: var(--text-dim);">Last Donation Date</label>
+                                <input type="date" id="donor-last-date" class="glass" style="padding: 12px; border-radius: 8px; color: #fff; font-size: 0.9rem; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DYNAMIC FIELDS FOR BLOOD SERVICE USER -->
+                    <div id="service-fields" style="display: none; flex-direction: column; gap: 1.2rem;">
+                        <p style="font-size: 0.8rem; color: var(--text-dim); font-style: italic;">Note: Blood Service accounts require only basic profile data. No medical history, illnesses, or medications are collected.</p>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="font-size: 0.8rem; color: var(--text-dim);">Create Security Keycode</label>
+                        <input type="password" id="signup-password" class="glass" style="padding: 12px; border-radius: 8px; color: #fff; font-size: 0.9rem; background: rgba(5,14,28,0.4); border: 1px solid var(--glass-border);" placeholder="••••••••••••" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem; border: none; cursor: pointer; padding: 12px;">Register and Crypt Sync</button>
+                </form>
+            </div>
+
+            <!-- Terminal Decrypted Log feed -->
+            <div class="glass" style="padding: 1.5rem; border-color: rgba(0, 245, 212, 0.2); margin-top: 1.5rem; border-radius: 12px;">
+                <h4 style="color: var(--primary); font-family: monospace; letter-spacing: 2px; margin-bottom: 1rem; font-size: 0.8rem;">
+                    <i class="fas fa-terminal"></i> BIO-LINK SECURITY FEED
+                </h4>
+                <div id="terminal-feed" style="font-family: monospace; font-size: 0.72rem; color: #a5b4fc; display: flex; flex-direction: column; gap: 8px; max-height: 100px; overflow-y: auto;">
+                    <p style="color: #6366f1;">[info] Establishing tunnel to Cure-Net clinical base...</p>
+                    <p style="color: #6366f1;">[info] Encrypting connection via AES-256-GCM...</p>
+                    <p style="color: var(--primary);">[ready] Security protocols synchronized. Awaiting bio-verify...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet.js library scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- Three.js and GSAP Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Core App logic scripts -->
+    <script src="script.js"></script>
+
+    <!-- Consolidated Custom Animations, simulators and maps interactive script -->
+    <script>
+        // Global variables for real-time geolocation mapping
+        let realLat = 30.0444; // Fallback to Cairo
+        let realLng = 31.2357;
+        let isRealLocationAcquired = false;
+        let partnerMap = null;
+
+        // Try to request real GPS coordinates immediately
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((position) => {
+                realLat = position.coords.latitude;
+                realLng = position.coords.longitude;
+                isRealLocationAcquired = true;
+                if (partnerMap) {
+                    partnerMap.setView([realLat, realLng], 12);
+                    // Clear existing markers
+                    partnerMap.eachLayer((layer) => {
+                        if (layer instanceof L.Marker) {
+                            partnerMap.removeLayer(layer);
+                        }
+                    });
+                    renderPartnerMarkers();
+                }
+            }, (error) => {
+                console.log("Geolocation prompt denied or error. Falling back to Cairo coordinates.");
+            });
+        }
+
+        // Shared AudioContext instance to prevent warnings in chrome devtools
+        let sharedAudioCtx = null;
+        function getAudioContext() {
+            if (!sharedAudioCtx) {
+                sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (sharedAudioCtx.state === 'suspended') {
+                sharedAudioCtx.resume();
+            }
+            return sharedAudioCtx;
+        }
+
+        // ========================================================
+        // 1. Spawning Blood Cells programmatically (Blood Bank)
+        // ========================================================
+        const bloodContainer = document.getElementById('blood-cells-flow');
+        if (bloodContainer) {
+            const numCells = 16;
+            for (let i = 0; i < numCells; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'blood-cell';
+
+                // Randomize sizes
+                const size = Math.random() * 25 + 16;
+                cell.style.width = size + 'px';
+                cell.style.height = size + 'px';
+
+                // Randomize horizontal offsets
+                cell.style.left = Math.random() * 80 + 10 + '%';
+
+                // Randomize animation timelines for continuous streaming
+                cell.style.animationDelay = Math.random() * 9 + 's';
+                cell.style.animationDuration = (Math.random() * 5 + 6) + 's';
+
+                bloodContainer.appendChild(cell);
+            }
+        }
+
+        // ========================================================
+        // 2. Continuous Smartwatch Heartrate & Oxygen Ticker updates (Health Monitoring)
+        // ========================================================
+        const watchHRVal = document.getElementById('watch-hr-val');
+        const watchSPO2Val = document.getElementById('watch-spo2-val');
+        if (watchHRVal) {
+            setInterval(() => {
+                const hr = Math.floor(Math.random() * 5) + 71; // 71 to 75 BPM
+                watchHRVal.innerText = hr;
+
+                if (watchSPO2Val) {
+                    const spo2 = Math.random() > 0.6 ? '99%' : '98%';
+                    watchSPO2Val.innerText = spo2;
+                }
+            }, 2000);
+        }
+
+        // ========================================================
+        // 3. Realtime glowing cyan ECG trace canvas drawing (Health Monitoring)
+        // ========================================================
+        const ecgCanvas = document.getElementById('about-ecg');
+        if (ecgCanvas) {
+            const ctx = ecgCanvas.getContext('2d');
+            let width = ecgCanvas.width = ecgCanvas.offsetWidth;
+            let height = ecgCanvas.height = ecgCanvas.offsetHeight;
+            let points = [];
+            let xPos = 0;
+
+            window.addEventListener('resize', () => {
+                if (ecgCanvas.offsetWidth) {
+                    width = ecgCanvas.width = ecgCanvas.offsetWidth;
+                    height = ecgCanvas.height = ecgCanvas.offsetHeight;
+                }
+            });
+
+            function drawECGTrace() {
+                ctx.fillStyle = 'rgba(1, 5, 12, 0.15)'; // trailing fade
+                ctx.fillRect(0, 0, width, height);
+
+                ctx.beginPath();
+                ctx.strokeStyle = '#00F5D4';
+                ctx.lineWidth = 2.5;
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = '#00F5D4';
+
+                let yPos = height / 2;
+                const cycle = xPos % 110;
+
+                // heartbeat pulse shape calculations
+                if (cycle > 35 && cycle < 40) {
+                    yPos = height / 2 - 5;
+                } else if (cycle >= 40 && cycle < 43) {
+                    yPos = height / 2 + 8;
+                } else if (cycle >= 43 && cycle < 47) {
+                    yPos = height / 2 - 35;
+                } else if (cycle >= 47 && cycle < 51) {
+                    yPos = height / 2 + 25;
+                } else if (cycle >= 51 && cycle < 55) {
+                    yPos = height / 2 - 8;
+                } else if (cycle >= 55 && cycle < 60) {
+                    yPos = height / 2;
+                }
+
+                points.push({ x: xPos % width, y: yPos });
+                if (points.length > Math.ceil(width / 2.2) - 8) {
+                    points.shift();
+                }
+
+                // Render vector points
+                for (let i = 0; i < points.length; i++) {
+                    const pt = points[i];
+                    if (i === 0 || pt.x < points[i - 1].x) {
+                        ctx.moveTo(pt.x, pt.y);
+                    } else {
+                        ctx.lineTo(pt.x, pt.y);
+                    }
+                }
+                ctx.stroke();
+
+                // Draw lead glow dot
+                if (points.length > 0) {
+                    const lastPt = points[points.length - 1];
+                    ctx.beginPath();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.arc(lastPt.x, lastPt.y, 4.5, 0, Math.PI * 2);
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = '#ffffff';
+                    ctx.fill();
+                }
+
+                xPos += 2.2;
+                requestAnimationFrame(drawECGTrace);
+            }
+            drawECGTrace();
+        }
+
+        // ========================================================
+        // 4. Hero Section Canvas ECG drawing
+        // ========================================================
+        const heroEcgCanvas = document.getElementById('hero-ecg');
+        if (heroEcgCanvas) {
+            const ctxHero = heroEcgCanvas.getContext('2d');
+            let wHero = heroEcgCanvas.width = heroEcgCanvas.offsetWidth;
+            let hHero = heroEcgCanvas.height = heroEcgCanvas.offsetHeight;
+            let pointsHero = [];
+            let xValHero = 0;
+
+            window.addEventListener('resize', () => {
+                if (heroEcgCanvas.offsetWidth) {
+                    wHero = heroEcgCanvas.width = heroEcgCanvas.offsetWidth;
+                    hHero = heroEcgCanvas.height = heroEcgCanvas.offsetHeight;
+                }
+            });
+
+            function drawHeroECG() {
+                ctxHero.clearRect(0, 0, wHero, hHero);
+                ctxHero.beginPath();
+                ctxHero.strokeStyle = '#00D9FF';
+                ctxHero.lineWidth = 3;
+                ctxHero.shadowBlur = 15;
+                ctxHero.shadowColor = '#00D9FF';
+
+                let yValHero = hHero / 2;
+                const modHero = xValHero % 120;
+
+                if (modHero > 40 && modHero < 46) {
+                    yValHero = hHero / 2 - 8;
+                } else if (modHero >= 46 && modHero < 50) {
+                    yValHero = hHero / 2;
+                } else if (modHero === 50) {
+                    yValHero = hHero / 2 + 10;
+                } else if (modHero > 50 && modHero < 54) {
+                    yValHero = hHero / 2 - 50;
+                } else if (modHero >= 54 && modHero < 58) {
+                    yValHero = hHero / 2 + 40;
+                } else if (modHero >= 58 && modHero < 64) {
+                    yValHero = hHero / 2 - 15;
+                } else if (modHero >= 64 && modHero < 70) {
+                    yValHero = hHero / 2;
+                }
+
+                pointsHero.push({ x: wHero, y: yValHero });
+                if (pointsHero.length > Math.ceil(wHero / 1.2)) pointsHero.shift();
+
+                for (let i = 0; i < pointsHero.length; i++) {
+                    pointsHero[i].x -= 1.2;
+                    if (i === 0) ctxHero.moveTo(pointsHero[i].x, pointsHero[i].y);
+                    else ctxHero.lineTo(pointsHero[i].x, pointsHero[i].y);
+                }
+
+                ctxHero.stroke();
+                xValHero += 0.9;
+                requestAnimationFrame(drawHeroECG);
+            }
+            drawHeroECG();
+        }
+
+        // ========================================================
+        // 5. Interactive SOS Trigger and Leaflet Simulation Engine
+        // ========================================================
+        let holdTimer = null;
+        let holdPercent = 0;
+        const sosBtn = document.getElementById('sos-main-btn');
+        const sosStatus = document.getElementById('sos-status');
+        const activePanel = document.getElementById('sos-active-panel');
+        let mapInstance = null;
+        let coordsInterval = null;
+
+        // Press and hold logic
+        function startHold(e) {
+            e.preventDefault();
+            if (sosBtn.classList.contains('sos-triggered')) return;
+
+            holdPercent = 0;
+            const lang = localStorage.getItem('lang') || 'en';
+            sosStatus.innerHTML = lang === 'ar' ? 
+                `<p style="color: var(--primary);"><i class="fas fa-satellite-dish fa-spin"></i> معايرة اتصال القمر الصناعي: <span id="hold-pct">0</span>%</p>` :
+                `<p style="color: var(--primary);"><i class="fas fa-satellite-dish fa-spin"></i> CALIBRATING SATELLITE LINK: <span id="hold-pct">0</span>%</p>`;
+            sosStatus.className = 'glass primary-glow-border';
+            sosBtn.style.transform = 'scale(0.95)';
+            
+            holdTimer = setInterval(() => {
+                holdPercent += 5;
+                if (holdPercent > 100) holdPercent = 100;
+                const holdPctEl = document.getElementById('hold-pct');
+                if (holdPctEl) holdPctEl.innerText = holdPercent;
+                
+                // Animate background color of SOS button to show loading
+                sosBtn.style.background = `radial-gradient(circle, var(--danger) ${holdPercent}%, #7f1d1d ${holdPercent}%)`;
+                
+                if (holdPercent === 100) {
+                    clearInterval(holdTimer);
+                    triggerSOSProtocol();
+                }
+            }, 80); // 1.6 seconds hold time
+        }
+
+        function endHold() {
+            if (sosBtn.classList.contains('sos-triggered')) return;
+            clearInterval(holdTimer);
+            holdPercent = 0;
+            sosBtn.style.transform = 'scale(1)';
+            sosBtn.style.background = '';
+            const lang = localStorage.getItem('lang') || 'en';
+            sosStatus.innerHTML = lang === 'ar' ? 
+                `<p style="color: var(--text-dim);"><i class="fas fa-circle-info"></i> اضغط مع الاستمرار لمدة ثانيتين للتنشيط</p>` :
+                `<p style="color: var(--text-dim);"><i class="fas fa-circle-info"></i> Press and hold for 2 seconds to activate</p>`;
+            sosStatus.className = 'glass danger-glow-border';
+        }
+
+        if (sosBtn) {
+            sosBtn.addEventListener('mousedown', startHold);
+            sosBtn.addEventListener('touchstart', startHold);
+            window.addEventListener('mouseup', endHold);
+            window.addEventListener('touchend', endHold);
+        }
+
+        function triggerSOSProtocol() {
+            sosBtn.classList.add('sos-triggered');
+            sosBtn.innerHTML = '<i class="fas fa-circle-exclamation" style="font-size: 2.5rem; animation: pulse 1s infinite;"></i>';
+            sosBtn.style.background = 'var(--danger)';
+            sosBtn.style.boxShadow = '0 0 40px var(--danger)';
+            
+            const lang = localStorage.getItem('lang') || 'en';
+            sosStatus.innerHTML = lang === 'ar' ? 
+                `<p style="color: var(--danger); font-weight: 700; letter-spacing: 1px;"><i class="fas fa-circle-exclamation fa-fade"></i> بروتوكول طوارئ فعال - جاري إرسال البيانات</p>` :
+                `<p style="color: var(--danger); font-weight: 700; letter-spacing: 1px;"><i class="fas fa-circle-exclamation fa-fade"></i> SOS PROTOCOL ACTIVE - TRANSMITTING DATA</p>`;
+            sosStatus.className = 'glass danger-glow-border';
+
+            // Custom medical sweeps alarm beep
+            playMedicalSweepAlarm();
+
+            // Smoothly scroll to telemetry panel
+            setTimeout(() => {
+                activePanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 800);
+
+            // Initiate telemetry panel animations
+            initiateTelemetry();
+        }
+
+        function playMedicalSweepAlarm() {
+            try {
+                const audioCtx = getAudioContext();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + 0.5);
+            } catch(e) {
+                console.log("Audio blocked.");
+            }
+        }
+
+        function initiateTelemetry() {
+            // Update node status badge
+            const badge = document.getElementById('node-status-badge');
+            if (badge) {
+                const lang = localStorage.getItem('lang') || 'en';
+                badge.innerText = lang === 'ar' ? "جاري الإرسال" : "TRANSMITTING";
+                badge.style.color = "var(--danger)";
+                badge.style.background = "rgba(255, 55, 95, 0.1)";
+            }
+
+            // Start jitter coords
+            coordsInterval = setInterval(() => {
+                const latJitter = (Math.random() - 0.5) * 0.0003;
+                const lngJitter = (Math.random() - 0.5) * 0.0003;
+                const latValEl = document.getElementById('gps-lat-val');
+                const lngValEl = document.getElementById('gps-lng-val');
+                if (latValEl) latValEl.innerText = `${(realLat + latJitter).toFixed(5)}° N`;
+                if (lngValEl) lngValEl.innerText = `${(realLng + lngJitter).toFixed(5)}° E`;
+            }, 1000);
+
+            // Unveil stepper & Map
+            document.getElementById('dispatch-stepper-container').style.display = 'block';
+            document.getElementById('emergency-map').style.display = 'block';
+            document.getElementById('telemetry-fallback-msg').style.display = 'none';
+
+            // Step Progress Timeline animations
+            setTimeout(() => { document.getElementById('step-1').classList.add('active'); }, 500);
+            setTimeout(() => { document.getElementById('step-2').classList.add('active'); }, 1800);
+            setTimeout(() => { document.getElementById('step-3').classList.add('active'); }, 3200);
+            
+            setTimeout(() => { 
+                document.getElementById('step-4').classList.add('active');
+                startETACountdown();
+                initializeLeafletMap();
+            }, 4500);
+        }
+
+        function startETACountdown() {
+            let totalSeconds = 252; // 4 minutes 12 seconds
+            const etaText = document.getElementById('dispatch-eta-text');
+
+            const countdown = setInterval(() => {
+                totalSeconds--;
+                if (totalSeconds <= 0) {
+                    clearInterval(countdown);
+                    if (etaText) etaText.innerText = "Ambulance Intercept: ARRIVED!";
+                    return;
+                }
+                const mins = Math.floor(totalSeconds / 60);
+                const secs = totalSeconds % 60;
+                if (etaText) etaText.innerText = `Ambulance Intercept: ${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')} (UNIT #104 EN ROUTE)`;
+            }, 1000);
+        }
+
+        function initializeLeafletMap() {
+            if (mapInstance) return;
+
+            const userCoords = [realLat, realLng];
+            const hospitalCoords = [realLat + 0.0126, realLng + 0.0153]; // Dynamic hospital location relative to user position
+
+            // Initialize map
+            mapInstance = L.map('emergency-map', {
+                zoomControl: true,
+                attributionControl: false
+            }).setView(userCoords, 14);
+
+            // Dark tiles
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                maxZoom: 20
+            }).addTo(mapInstance);
+
+            // Custom glowing patient icon marker
+            const patientIcon = L.divIcon({
+                className: 'custom-patient-marker',
+                html: `<div style="width: 16px; height: 16px; border-radius: 50%; background: #ff375f; border: 2px solid #fff; box-shadow: 0 0 10px #ff375f; animation: pulse 1s infinite;"></div>`,
+                iconSize: [16, 16],
+                iconAnchor: [8, 8]
+            });
+
+            // Hospital icon marker
+            const hospitalIcon = L.divIcon({
+                className: 'custom-hospital-marker',
+                html: `<div style="display:flex; align-items:center; justify-content:center; width: 24px; height: 24px; border-radius: 50%; background: #00f5d4; border: 2px solid #fff; box-shadow: 0 0 10px #00f5d4;"><i class="fas fa-hospital" style="color:#01050c; font-size:10px;"></i></div>`,
+                iconSize: [24, 24],
+                iconAnchor: [12, 12]
+            });
+
+            // Ambulance icon marker
+            const ambulanceIcon = L.divIcon({
+                className: 'custom-ambulance-marker',
+                html: `<div style="display:flex; align-items:center; justify-content:center; width: 28px; height: 28px; border-radius: 50%; background: #ff375f; border: 2px solid #fff; box-shadow: 0 0 15px #ff375f; animation: bounce 0.5s infinite alternate;"><i class="fas fa-ambulance" style="color:#fff; font-size:11px;"></i></div>`,
+                iconSize: [28, 28],
+                iconAnchor: [14, 14]
+            });
+
+            // Add Patient & Hospital Markers
+            L.marker(userCoords, { icon: patientIcon }).addTo(mapInstance).bindPopup("<b>Your Location</b><br>Vital signs uploading...").openPopup();
+            L.marker(hospitalCoords, { icon: hospitalIcon }).addTo(mapInstance).bindPopup("<b>Emergency Hub</b><br>Dispatching Unit #104");
+
+            // Neon routing line
+            const pathPoints = [
+                hospitalCoords,
+                [realLat + 0.008, realLng + 0.010],
+                [realLat + 0.004, realLng + 0.005],
+                userCoords
+            ];
+
+            L.polyline(pathPoints, {
+                color: '#00f5d4',
+                weight: 5,
+                opacity: 0.8,
+                dashArray: '10, 10',
+                lineJoin: 'round'
+            }).addTo(mapInstance);
+
+            // Add active moving ambulance marker
+            const ambulanceMarker = L.marker(hospitalCoords, { icon: ambulanceIcon }).addTo(mapInstance);
+
+            // Animate ambulance along the path points
+            let pathIdx = 0;
+            let subSteps = 0;
+            const totalSubSteps = 100;
+
+            function moveAmbulance() {
+                if (pathIdx >= pathPoints.length - 1) {
+                    ambulanceMarker.bindPopup("<b>Emergency Unit</b><br>Arrived at scene!").openPopup();
+                    return;
+                }
+
+                const startPt = pathPoints[pathIdx];
+                const endPt = pathPoints[pathIdx + 1];
+
+                subSteps++;
+                const ratio = subSteps / totalSubSteps;
+                const currentLat = startPt[0] + (endPt[0] - startPt[0]) * ratio;
+                const currentLng = startPt[1] + (endPt[1] - startPt[1]) * ratio;
+
+                ambulanceMarker.setLatLng([currentLat, currentLng]);
+
+                if (subSteps >= totalSubSteps) {
+                    pathIdx++;
+                    subSteps = 0;
+                }
+
+                setTimeout(moveAmbulance, 60); // Animate smooth progression
+            }
+
+            // Start ambulance transit animation after a 1 second delay
+            setTimeout(moveAmbulance, 1000);
+        }
+
+        // ========================================================
+        // 6. Interactive CPR Rhythm Metronome Trainer
+        // ========================================================
+        let metronomeInterval = null;
+        let isMetronomePlaying = false;
+        const bpmRate = 110;
+        const intervalMs = (60 / bpmRate) * 1000; // 545.45 ms
+        
+        let lastTapTime = 0;
+        let tapHistory = [];
+
+        function toggleCPRMetronome() {
+            const btn = document.getElementById('metronome-toggle-btn');
+            const status = document.getElementById('metronome-rate-status');
+            const core = document.getElementById('cpr-metronome-core');
+            const ring = document.getElementById('cpr-metronome-ring');
+            const shaft = document.getElementById('piston-shaft');
+            const foot = document.getElementById('piston-foot');
+            const accuracyText = document.getElementById('cpr-accuracy-text');
+
+            if (isMetronomePlaying) {
+                // Stop metronome
+                clearInterval(metronomeInterval);
+                isMetronomePlaying = false;
+                btn.innerHTML = '<i class="fas fa-play"></i> Initiate Rhythm Metronome (110 BPM)';
+                btn.className = 'btn btn-primary';
+                status.innerText = "Inactive";
+                status.style.background = 'rgba(255,255,255,0.05)';
+                status.style.color = 'var(--text-dim)';
+                core.style.background = 'rgba(255,255,255,0.1)';
+                ring.style.borderColor = 'rgba(255,255,255,0.05)';
+                accuracyText.innerText = "Metronome inactive. Sync compressions.";
+                accuracyText.style.color = 'var(--text-dim)';
+            } else {
+                // Start metronome
+                isMetronomePlaying = true;
+                btn.innerHTML = '<i class="fas fa-pause"></i> Pause Metronome';
+                btn.className = 'btn btn-outline';
+                status.innerText = "ACTIVE METRONOME";
+                status.style.background = 'rgba(48, 209, 88, 0.1)';
+                status.style.color = 'var(--success)';
+                accuracyText.innerText = "Tap Spacebar exactly on the beat...";
+
+                metronomeInterval = setInterval(() => {
+                    // Metronome Tick Visual effect
+                    core.style.background = 'var(--success)';
+                    core.style.boxShadow = '0 0 15px var(--success)';
+                    ring.style.borderColor = 'var(--success)';
+                    ring.style.boxShadow = '0 0 20px rgba(48, 209, 88, 0.2)';
+
+                    // Metronome Sound (sterile synth click)
+                    playMetronomeBeep();
+
+                    // Compress Piston visual
+                    if (shaft && foot) {
+                        shaft.style.transform = 'translateY(15px)';
+                        foot.style.transform = 'translateY(15px)';
+                    }
+
+                    // Mechanical compressor piston animation sync
+                    const rod = document.getElementById('mech-piston-rod');
+                    if (rod) {
+                        rod.style.transform = 'translateY(35px)';
+                    }
+
+                    setTimeout(() => {
+                        core.style.background = 'rgba(48, 209, 88, 0.2)';
+                        core.style.boxShadow = 'none';
+                        ring.style.borderColor = 'rgba(48, 209, 88, 0.1)';
+                        ring.style.boxShadow = 'none';
+                        
+                        // Piston rebound recoil
+                        if (shaft && foot) {
+                            shaft.style.transform = 'translateY(0)';
+                            foot.style.transform = 'translateY(0)';
+                        }
+                        if (rod) {
+                            rod.style.transform = 'translateY(0)';
+                        }
+                    }, 120);
+
+                }, intervalMs);
+            }
+        }
+
+        // Sterile Browser-synthesized audio click/beep
+        function playMetronomeBeep() {
+            try {
+                const audioCtx = getAudioContext();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime); // A5 high beep
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08); // short decay
+                
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + 0.08);
+            } catch(e) {
+                console.log("Audio play blocked by browser interaction guidelines.", e);
+            }
+        }
+
+        function handleCompressionTap() {
+            const now = performance.now();
+            const tapBtn = document.getElementById('compression-tap-btn');
+            
+            // Action visual recoil
+            if (tapBtn) {
+                tapBtn.style.transform = 'scale(0.97)';
+                setTimeout(() => tapBtn.style.transform = 'scale(1)', 80);
+            }
+
+            if (lastTapTime !== 0) {
+                const diff = now - lastTapTime;
+                const calculatedBpm = Math.round(60000 / diff);
+                
+                tapHistory.push(calculatedBpm);
+                if (tapHistory.length > 5) tapHistory.shift();
+
+                // Avg BPM over last few taps
+                const avgBpm = Math.round(tapHistory.reduce((a, b) => a + b, 0) / tapHistory.length);
+                const scoreEl = document.getElementById('cpr-bpm-score');
+                if (scoreEl) scoreEl.innerHTML = `${avgBpm} <span style="font-size: 0.9rem; color: var(--text-dim);">BPM</span>`;
+
+                // Evaluate rate accuracy (ideal: 100-120 BPM)
+                const accuracyText = document.getElementById('cpr-accuracy-text');
+                if (accuracyText && scoreEl) {
+                    if (avgBpm >= 100 && avgBpm <= 120) {
+                        accuracyText.innerHTML = `<span style="color: var(--success); text-shadow: 0 0 10px rgba(48,209,88,0.3);"><i class="fas fa-circle-check"></i> PERFECT RHYTHM! Depth: 5.4cm • Recoil: Complete</span>`;
+                        scoreEl.style.color = 'var(--success)';
+                    } else if (avgBpm > 120) {
+                        accuracyText.innerHTML = `<span style="color: var(--danger);"><i class="fas fa-circle-exclamation"></i> TOO FAST! Slow down slightly. Target 110 BPM.</span>`;
+                        scoreEl.style.color = 'var(--danger)';
+                    } else {
+                        accuracyText.innerHTML = `<span style="color: var(--primary);"><i class="fas fa-circle-chevron-up"></i> TOO SLOW! Speed up compressions. Target 110 BPM.</span>`;
+                        scoreEl.style.color = 'var(--primary)';
+                    }
+                }
+            } else {
+                const accuracyText = document.getElementById('cpr-accuracy-text');
+                if (accuracyText) accuracyText.innerText = "Logging rhythm calibration... Keep compressing.";
+            }
+
+            lastTapTime = now;
+        }
+
+        // Bind Spacebar keydown for CPR training compressions
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault(); // stop page jump
+                handleCompressionTap();
+            }
+        });
+
+        // ========================================================
+        // 7. Interactive Global Partner Network Map (Contact)
+        // ========================================================
+        function renderPartnerMarkers() {
+            if (!partnerMap) return;
+
+            // Generate clinic hubs relative to realLat/realLng to make them "real" for the user
+            const clinicHubs = [
+                { name: "Central Emergency Hub", nameAr: "مركز الطوارئ الرئيسي", coords: [realLat + 0.012, realLng + 0.015], type: "HQ Center", typeAr: "المركز الرئيسي", ems: "8 active units", emsAr: "٨ وحدات نشطة" },
+                { name: "Regional Partner Clinic", nameAr: "العيادة الشريكة الإقليمية", coords: [realLat - 0.015, realLng - 0.01], type: "Emergency Wing", typeAr: "جناح الطوارئ", ems: "5 active units", emsAr: "٥ وحدات نشطة" },
+                { name: "Emergency Dispatch Station", nameAr: "محطة إرسال الطوارئ", coords: [realLat + 0.022, realLng - 0.018], type: "Emergency Wing", typeAr: "جناح الطوارئ", ems: "4 active units", emsAr: "٤ وحدات نشطة" },
+                { name: "Smart Medical Warehouse", nameAr: "مستودع المستلزمات الطبية الذكي", coords: [realLat - 0.018, realLng + 0.025], type: "Blood Depository", typeAr: "مستودع الدم الذكي", ems: "3 active units", emsAr: "٣ وحدات نشطة" },
+                { name: "Satellite Clinical Station", nameAr: "محطة العيادة الفرعية", coords: [realLat + 0.01, realLng - 0.015], type: "Satellite Station", typeAr: "محطة فرعية", ems: "2 active units", emsAr: "وحدتان نشطتان" }
+            ];
+
+            // Render user custom marker with cyan breathing circle
+            const userIcon = L.divIcon({
+                className: 'custom-user-marker',
+                html: `<div style="width: 24px; height: 24px; background-color: rgba(0, 245, 212, 0.15); border: 2px solid var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px var(--primary); animation: heartBeat 2s infinite;"><div style="width: 8px; height: 8px; background-color: #fff; border-radius: 50%;"></div></div>`,
+                iconSize: [24, 24],
+                iconAnchor: [12, 12]
+            });
+            L.marker([realLat, realLng], { icon: userIcon }).addTo(partnerMap)
+                .bindPopup("<b>Your Real-Time Location</b><br>AES-256 Connected Node").openPopup();
+
+            clinicHubs.forEach(hub => {
+                const neonIcon = L.divIcon({
+                    className: 'custom-div-icon',
+                    html: `<div style="width: 20px; height: 20px; background-color: var(--primary); border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 15px var(--primary); animation: heartBeat 3.5s infinite;"></div>`,
+                    iconSize: [20, 20],
+                    iconAnchor: [10, 10]
+                });
+
+                const marker = L.marker(hub.coords, { icon: neonIcon }).addTo(partnerMap);
+
+                marker.bindPopup(() => {
+                    const lang = localStorage.getItem('lang') || 'en';
+                    const title = lang === 'ar' ? hub.nameAr : hub.name;
+                    const role = lang === 'ar' ? hub.typeAr : hub.type;
+                    const emsInfo = lang === 'ar' ? hub.emsAr : hub.ems;
+                    return `
+                        <div style="font-family: 'Tajawal', 'Inter', sans-serif; min-width: 200px; text-align: ${lang === 'ar' ? 'right' : 'left'};">
+                            <div style="font-weight: 700; color: var(--primary); margin-bottom: 5px; font-family: 'Outfit';">${title}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 8px;">${lang === 'ar' ? 'الدور' : 'Role'}: ${role}</div>
+                            <div style="font-size: 0.8rem; display: flex; align-items: center; gap: 5px; color: var(--success); flex-direction: ${lang === 'ar' ? 'row-reverse' : 'row'}; justify-content: flex-start;">
+                                <i class="fas fa-truck-medical"></i> <span>${lang === 'ar' ? 'حالة الإرسال' : 'Dispatch'}: ${emsInfo}</span>
+                            </div>
+                        </div>
+                    `;
+                }, {
+                    closeButton: false,
+                    className: 'neon-popup'
+                });
+            });
+        }
+
+        const partnerMapContainer = document.getElementById('contact-map');
+        if (partnerMapContainer && typeof L !== 'undefined') {
+            partnerMap = L.map('contact-map', {
+                center: [realLat, realLng],
+                zoom: 11,
+                zoomControl: false,
+                attributionControl: false
+            });
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                maxZoom: 20
+            }).addTo(partnerMap);
+
+            L.control.zoom({ position: 'topright' }).addTo(partnerMap);
+
+            renderPartnerMarkers();
+        }
+
+        // ========================================================
+        // 8. Contact Form submission logic
+        // ========================================================
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const origText = btn.textContent;
+            
+            btn.textContent = "Sending Encrypted Message...";
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.textContent = "Message Dispatched Successfully!";
+                btn.style.background = "#30d158";
+                btn.style.borderColor = "#30d158";
+                
+                setTimeout(() => {
+                    e.target.reset();
+                    btn.textContent = origText;
+                    btn.disabled = false;
+                    btn.style.background = "";
+                    btn.style.borderColor = "";
+                }, 2000);
+            }, 1500);
+        }
+
+        // ========================================================
+        // 9. Premium Biometric Auth Modal Controllers
+        // ========================================================
+        const authModal = document.getElementById('signup-modal-wrapper');
+
+        function openAuthModal(defaultRole = 'emergency') {
+            if (authModal) {
+                authModal.style.display = 'flex';
+                // Trigger reflow
+                authModal.offsetHeight;
+                authModal.classList.add('active');
+            }
+
+            // Set default signup account type dropdown matching where click came from
+            const realSelect = document.getElementById('signup-type');
+            if (realSelect) {
+                realSelect.value = defaultRole;
+                const labelMap = {
+                    'emergency': 'Emergency User',
+                    'donor': 'Blood Donor',
+                    'service': 'Blood Service User'
+                };
+                const label = labelMap[defaultRole] || 'Emergency User';
+                const labelEl = document.getElementById('active-account-type');
+                if (labelEl) labelEl.innerText = label;
+                toggleSignupFields();
+            }
+        }
+
+        function closeAuthModal() {
+            if (authModal) {
+                authModal.classList.remove('active');
+                setTimeout(() => {
+                    authModal.style.display = 'none';
+                    resetScanner();
+                }, 400);
+            }
+        }
+
+        // Close modal when clicking on backdrop
+        if (authModal) {
+            authModal.addEventListener('click', (e) => {
+                if (e.target === authModal) {
+                    closeAuthModal();
+                }
+            });
+        }
+
+        // Toggle Custom Auth Dropdown
+        function toggleAuthDropdown(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const dropdown = document.getElementById('auth-type-dropdown');
+            if (dropdown) {
+                const isOpen = dropdown.style.display === 'block';
+                dropdown.style.display = isOpen ? 'none' : 'block';
+            }
+        }
+
+        // Select Custom Account Type
+        function selectAccountType(val, label, e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Update UI trigger label
+            const labelEl = document.getElementById('active-account-type');
+            if (labelEl) labelEl.innerText = label;
+            
+            // Update hidden select
+            const realSelect = document.getElementById('signup-type');
+            if (realSelect) {
+                realSelect.value = val;
+                // Trigger change event to fire toggleSignupFields()
+                realSelect.dispatchEvent(new Event('change'));
+            }
+            
+            // Hide popover
+            const dropdown = document.getElementById('auth-type-dropdown');
+            if (dropdown) dropdown.style.display = 'none';
+        }
+
+        // Close dropdown when clicking outside
+        window.addEventListener('click', () => {
+            const dropdown = document.getElementById('auth-type-dropdown');
+            if (dropdown) {
+                dropdown.style.display = 'none';
+            }
+        });
+
+        // Dynamic signup form visibility based on selected user type
+        function toggleSignupFields() {
+            const selectEl = document.getElementById('signup-type');
+            if (!selectEl) return;
+            const userType = selectEl.value;
+            const emFields = document.getElementById('emergency-fields');
+            const donorFields = document.getElementById('donor-fields');
+            const serviceFields = document.getElementById('service-fields');
+
+            if (userType === 'emergency') {
+                if (emFields) emFields.style.display = 'flex';
+                if (donorFields) donorFields.style.display = 'none';
+                if (serviceFields) serviceFields.style.display = 'none';
+            } else if (userType === 'donor') {
+                if (emFields) emFields.style.display = 'none';
+                if (donorFields) donorFields.style.display = 'flex';
+                if (serviceFields) serviceFields.style.display = 'none';
+            } else {
+                if (emFields) emFields.style.display = 'none';
+                if (donorFields) donorFields.style.display = 'none';
+                if (serviceFields) serviceFields.style.display = 'flex';
+            }
+        }
+
+        // Tab switching (Sign In vs Create Account)
+        function switchAuthTab(type) {
+            const tabSignin = document.getElementById('tab-btn-signin');
+            const tabSignup = document.getElementById('tab-btn-signup');
+            const signinSection = document.getElementById('signin-section');
+            const signupSection = document.getElementById('signup-section');
+
+            if (type === 'signin') {
+                if (tabSignin) tabSignin.classList.add('active');
+                if (tabSignup) tabSignup.classList.remove('active');
+                if (signinSection) signinSection.style.display = 'block';
+                if (signupSection) signupSection.style.display = 'none';
+            } else {
+                if (tabSignin) tabSignin.classList.remove('active');
+                if (tabSignup) tabSignup.classList.add('active');
+                if (signinSection) signinSection.style.display = 'none';
+                if (signupSection) signupSection.style.display = 'block';
+                toggleSignupFields(); // Init display
+            }
+        }
+
+        // 3D Parallax Hover effect on auth card
+        const authCardEl = document.getElementById('signup-modal');
+        if (authCardEl) {
+            window.addEventListener('mousemove', (e) => {
+                if (authModal && authModal.classList.contains('active')) {
+                    const rect = authCardEl.getBoundingClientRect();
+                    const x = e.clientX - rect.left - (rect.width/2);
+                    const y = e.clientY - rect.top - (rect.height/2);
+                    
+                    const tiltX = (y / (rect.height/2)) * -4;
+                    const tiltY = (x / (rect.width/2)) * 4;
+                    
+                    authCardEl.style.transform = `rotateX(${tiltX}deg) rotateY(${tiltY}deg) translateY(-5px)`;
+                }
+            });
+            
+            authCardEl.addEventListener('mouseleave', () => {
+                authCardEl.style.transform = 'rotateX(0deg) rotateY(0deg) translateY(0)';
+            });
+        }
+
+        // Biometric Laser Scanning Simulation
+        let isScanning = false;
+        function runBiometricScan() {
+            if (isScanning) return;
+            isScanning = true;
+            
+            const trigger = document.getElementById('biometric-trigger');
+            const laser = document.getElementById('scan-laser-line');
+            const status = document.getElementById('scanner-status');
+            const term = document.getElementById('terminal-feed');
+            
+            if (trigger && laser && status && term) {
+                trigger.style.borderColor = '#ff375f';
+                trigger.style.boxShadow = '0 0 35px rgba(255, 55, 95, 0.4)';
+                laser.style.animation = 'laserSweep 1.8s infinite linear';
+                laser.style.opacity = '1';
+                
+                // Custom console prints
+                const logs = [
+                    "[verify] Scanning fingertip whorl metrics...",
+                    "[verify] Analyzing dermal sweat glands...",
+                    "[verify] Verifying hemoglobin oxygen sync: 98%...",
+                    "[verify] DNA match accuracy: 100%...",
+                    "[granted] Bio-key Decrypted! Access authorized!"
+                ];
+                
+                logs.forEach((log, index) => {
+                    setTimeout(() => {
+                        status.innerText = log;
+                        
+                        const p = document.createElement('p');
+                        if (index === logs.length - 1) {
+                            p.style.color = '#30d158'; // green
+                        } else {
+                            p.style.color = '#ff375f'; // pink/red
+                        }
+                        p.innerText = log;
+                        term.appendChild(p);
+                        term.scrollTop = term.scrollHeight;
+                        
+                        // Success completion
+                        if (index === logs.length - 1) {
+                            trigger.style.borderColor = '#30d158';
+                            trigger.style.boxShadow = '0 0 35px rgba(48, 209, 88, 0.5)';
+                            laser.style.animation = 'none';
+                            laser.style.opacity = '0';
+                            
+                            // Default to Emergency User for Biometric Login
+                            localStorage.setItem('userLoggedIn', 'true');
+                            localStorage.setItem('userType', 'emergency');
+                            
+                            setTimeout(() => {
+                                // Redirect to console
+                                document.body.style.opacity = '0';
+                                document.body.style.transition = 'opacity 0.6s ease';
+                                setTimeout(() => {
+                                    window.location.href = "dashboard.html";
+                                }, 600);
+                            }, 1200);
+                        }
+                    }, (index + 1) * 800);
+                });
+            }
+        }
+
+        function resetScanner() {
+            isScanning = false;
+            const trigger = document.getElementById('biometric-trigger');
+            const laser = document.getElementById('scan-laser-line');
+            const status = document.getElementById('scanner-status');
+            if (trigger && laser && status) {
+                trigger.style.borderColor = '';
+                trigger.style.boxShadow = '';
+                laser.style.animation = '';
+                laser.style.opacity = '0';
+                status.innerText = '[Click fingerprint to scan bio-key]';
+            }
+        }
+
+        // Form Submit
+        function handleAuthSubmit(e, type) {
+            e.preventDefault();
+            const status = document.getElementById('scanner-status');
+            const term = document.getElementById('terminal-feed');
+            
+            let userType = 'emergency';
+            let profileData = {};
+
+            if (type === 'signup') {
+                userType = document.getElementById('signup-type').value;
+                profileData.name = document.getElementById('signup-name').value;
+                profileData.email = document.getElementById('signup-email').value;
+
+                if (userType === 'emergency') {
+                    profileData.blood = document.getElementById('em-blood').value;
+                    profileData.allergies = document.getElementById('em-allergies').value || 'None';
+                    profileData.diseases = document.getElementById('em-diseases').value || 'None';
+                    profileData.meds = document.getElementById('em-meds').value || 'None';
+                    profileData.contactName = document.getElementById('em-contact-name').value || 'John Connor';
+                    profileData.contactPhone = document.getElementById('em-contact-phone').value || '+1 (800) 555-0199';
+                    profileData.history = document.getElementById('em-history').value || 'No prior conditions.';
+                } else if (userType === 'donor') {
+                    profileData.blood = document.getElementById('donor-blood').value;
+                    profileData.lastDonation = document.getElementById('donor-last-date').value || 'Never';
+                }
+            } else {
+                // In sign in, default to matching saved profile or fallback to emergency
+                userType = localStorage.getItem('userType') || 'emergency';
+                profileData.name = localStorage.getItem('userName') || 'Sarah Connor';
+                profileData.email = localStorage.getItem('signin-email').value || 'connor@curelink.med';
+            }
+
+            // Save to localStorage
+            localStorage.setItem('userLoggedIn', 'true');
+            localStorage.setItem('userType', userType);
+            localStorage.setItem('userName', profileData.name || 'Sarah Connor');
+            localStorage.setItem('userEmail', profileData.email || 'connor@curelink.med');
+            localStorage.setItem('userProfile', JSON.stringify(profileData));
+            
+            const successMsg = type === 'signin' 
+                ? "[success] Credentials verified. Synchronizing biometric core..."
+                : "[success] Account successfully generated! Initiating security handshake...";
+                
+            if (status) {
+                status.innerText = successMsg;
+                status.style.color = 'var(--primary)';
+            }
+            
+            if (term) {
+                const p = document.createElement('p');
+                p.style.color = 'var(--primary)';
+                p.innerText = successMsg;
+                term.appendChild(p);
+            }
+            
+            setTimeout(() => {
+                document.body.style.opacity = '0';
+                document.body.style.transition = 'opacity 0.6s ease';
+                setTimeout(() => {
+                    if (userType === 'donor') {
+                        window.location.href = 'donor-dashboard.html';
+                    } else if (userType === 'service') {
+                        window.location.href = 'registry-dashboard.html';
+                    } else {
+                        window.location.href = 'dashboard.html';
+                    }
+                }, 600);
+            }, 1000);
+        }
+
+        // Check if navbar links are clicked, trigger smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Initialize typing text phrases
+        const phrasesEn = ["Emergency Platform.", "Saves Lives.", "Reduces Delay.", "Integrates Care."];
+        const phrasesAr = ["منصة طوارئ ذكية.", "تنقذ الأرواح.", "تقلل التأخير.", "تدمج الرعاية الصحية."];
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,3577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CureLink V3 | Split-View Emergency Console</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        /* CSS variables for layout and colors */
+        :root {
+            --bg-main: #0B0F14;
+            --bg-sidebar: #06090D;
+            --card-bg: rgba(16, 22, 31, 0.75);
+            --mint: #66F2C1;
+            --mint-glow: rgba(102, 242, 193, 0.3);
+            --cyan: #00C8FF;
+            --cyan-glow: rgba(0, 200, 255, 0.3);
+            --danger-red: #FF375F;
+            --danger-glow: rgba(255, 55, 95, 0.35);
+            --success-green: #30D158;
+            --text-primary: #F3F4F6;
+            --text-muted: #9CA3AF;
+            --sidebar-width: 250px;
+        }
+
+        /* Reset and main layout overrides */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(102, 242, 193, 0.25) rgba(11, 15, 20, 0.4);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(11, 15, 20, 0.4);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(102, 242, 193, 0.25);
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background-clip: padding-box;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--mint);
+            box-shadow: 0 0 10px rgba(102, 242, 193, 0.4);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .dashboard-wrapper {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Sidebar Navigation styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid rgba(102, 242, 193, 0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 16px;
+            z-index: 100;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 36px;
+            padding: 0 8px;
+        }
+
+        .sidebar-logo i {
+            color: var(--mint);
+            font-size: 1.8rem;
+            filter: drop-shadow(0 0 8px var(--mint));
+            animation: pulseBeat 2s infinite ease-in-out;
+        }
+
+        .sidebar-logo-text h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin: 0;
+            color: #fff;
+        }
+
+        .sidebar-logo-text h2 span {
+            color: var(--mint);
+        }
+
+        .sidebar-logo-text .sub-logo {
+            display: block;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-grow: 1;
+        }
+
+        .sidebar-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-menu-item:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-menu-item.active {
+            background-color: var(--mint);
+            color: #0B0F14;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(102, 242, 193, 0.25);
+        }
+
+        .sidebar-menu-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Console Mode Switcher Dropdown in Sidebar */
+        .console-mode-container {
+            margin-bottom: 24px;
+            padding: 0 8px;
+        }
+
+        .console-mode-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .custom-console-dropdown {
+            position: relative;
+            width: 100%;
+        }
+
+        .console-dropdown-trigger {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(102, 242, 193, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .console-dropdown-trigger:hover,
+        .console-dropdown-trigger:focus {
+            border-color: var(--mint);
+            box-shadow: 0 0 8px rgba(102, 242, 193, 0.2);
+        }
+
+        .custom-dropdown-popover {
+            display: none;
+            position: absolute;
+            left: 0;
+            width: 100%;
+            z-index: 110;
+            background: #0e141b !important;
+            border: 1px solid rgba(102, 242, 193, 0.2) !important;
+            border-radius: 8px;
+            margin-top: 4px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .custom-dropdown-popover.active {
+            display: block !important;
+        }
+
+        .custom-dropdown-popover .dropdown-link-item {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 10px 14px;
+        }
+
+        .custom-dropdown-popover .dropdown-link-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Status panel */
+        .sidebar-status {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 20px;
+            margin-bottom: 20px;
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+
+        .sidebar-status h3 {
+            font-size: 0.7rem;
+            color: var(--mint);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .sidebar-status ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar-status li {
+            font-size: 0.75rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--mint);
+            animation: pulseStatus 1.5s infinite;
+        }
+
+        .status-dot.green {
+            background-color: var(--mint);
+        }
+
+        /* Ambulance footer widget in sidebar */
+        .sidebar-ambulance {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: auto;
+        }
+
+        .amb-icon-wrapper {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: rgba(102, 242, 193, 0.1);
+            border: 1px solid rgba(102, 242, 193, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--mint);
+            font-size: 1.1rem;
+            filter: drop-shadow(0 0 4px var(--mint));
+        }
+
+        .amb-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .amb-details .label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .amb-details .value {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #fff;
+            font-family: monospace;
+        }
+
+        /* Main Content container */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow-y: auto;
+            position: relative;
+            padding: 0 24px 80px 24px;
+        }
+
+        /* Top Header styling */
+        .top-header {
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 0 8px;
+            flex-shrink: 0;
+            margin-bottom: 16px;
+        }
+
+        .search-container {
+            position: relative;
+            width: 320px;
+        }
+
+        .search-container input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 8px 36px;
+            color: #fff;
+            font-size: 0.85rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-container input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 10px rgba(0, 200, 255, 0.15);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .search-container .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .search-container .target-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .search-container .target-icon:hover {
+            color: var(--cyan);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .action-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .action-icon:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--mint);
+            border-color: rgba(102, 242, 193, 0.2);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: var(--success-green);
+            color: #000;
+            font-size: 0.65rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 6px var(--success-green);
+        }
+
+        .user-profile {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 1.5px solid var(--mint);
+            box-shadow: 0 0 8px var(--mint-glow);
+            cursor: pointer;
+        }
+
+        .user-profile img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Dashboard Grid System */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.8fr 1fr 2.3fr;
+            gap: 16px;
+            flex-grow: 1;
+            margin-bottom: 76px; /* Space for footer */
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                margin-bottom: 120px;
+            }
+        }
+
+        /* Glassmorphic Console Card */
+        .console-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 200, 255, 0.12);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .console-card:hover {
+            border-color: rgba(0, 200, 255, 0.25);
+            box-shadow: 0 8px 36px 0 rgba(0, 200, 255, 0.08);
+        }
+
+        .console-card.mint-theme {
+            border-color: rgba(102, 242, 193, 0.12);
+        }
+
+        .console-card.mint-theme:hover {
+            border-color: rgba(102, 242, 193, 0.25);
+            box-shadow: 0 8px 36px 0 rgba(102, 242, 193, 0.08);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            flex-shrink: 0;
+        }
+
+        .card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title span {
+            color: var(--text-primary);
+        }
+
+        /* --- Panel 1: Live Map --- */
+        .map-wrapper {
+            position: relative;
+            flex-grow: 1;
+        }
+
+        #console-map {
+            width: 100%;
+            height: 290px;
+            border-radius: 12px;
+            background: #0B0F14;
+        }
+
+        .leaflet-tile {
+            filter: invert(100%) hue-rotate(180deg) brightness(75%) contrast(100%);
+        }
+
+        /* Custom Leaflet Zoom Controls styling */
+        .leaflet-bar {
+            border: none !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+        }
+
+        .leaflet-bar a {
+            background-color: rgba(6, 9, 13, 0.85) !important;
+            color: var(--mint) !important;
+            border: 1px solid rgba(102, 242, 193, 0.15) !important;
+            transition: all 0.3s ease;
+        }
+
+        .leaflet-bar a:hover {
+            background-color: var(--mint) !important;
+            color: #0B0F14 !important;
+            box-shadow: 0 0 10px var(--mint-glow);
+        }
+
+        .leaflet-bar a.leaflet-disabled {
+            background-color: rgba(6, 9, 13, 0.5) !important;
+            color: var(--text-muted) !important;
+            border-color: rgba(255, 255, 255, 0.05) !important;
+        }
+
+        /* Map controls */
+        .map-overlay-coordinates {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(6, 9, 13, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-top: 10px;
+            font-size: 0.75rem;
+        }
+
+        .map-overlay-coordinates span {
+            font-family: monospace;
+            color: #fff;
+        }
+
+        .map-overlay-coordinates .label {
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.65rem;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* Live SOS Pulse badge */
+        .live-sos-badge {
+            background: rgba(255, 55, 95, 0.15);
+            border: 1px solid rgba(255, 55, 95, 0.3);
+            border-radius: 50px;
+            padding: 4px 10px;
+            color: var(--danger-red);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 0 10px rgba(255, 55, 95, 0.15);
+        }
+
+        .live-sos-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--danger-red);
+            display: inline-block;
+            animation: pulseRed 1s infinite alternate;
+        }
+
+        /* Leaflet custom map markers styling */
+        .custom-patient-marker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .patient-marker-core {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: var(--danger-red);
+            border: 2px solid #fff;
+            box-shadow: 0 0 10px var(--danger-red);
+            animation: pulseRed 1s infinite alternate;
+        }
+
+        .custom-hospital-marker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hospital-marker-core {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: var(--cyan);
+            border: 2px solid #fff;
+            box-shadow: 0 0 10px var(--cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-size: 0.65rem;
+        }
+
+        .custom-ambulance-marker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ambulance-marker-core {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background-color: var(--mint);
+            border: 2px solid #fff;
+            box-shadow: 0 0 12px var(--mint);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-size: 0.75rem;
+        }
+
+        /* --- Panel 2: Active Patients --- */
+        .patients-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 290px;
+            padding-right: 4px;
+        }
+
+        .patient-row {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+        }
+
+        .patient-row:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(102, 242, 193, 0.15);
+        }
+
+        .patient-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .patient-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.8rem;
+            overflow: hidden;
+        }
+
+        .patient-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .patient-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .patient-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .patient-meta {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .patient-status {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .status-critical {
+            color: var(--danger-red);
+        }
+
+        .status-stable {
+            color: var(--mint);
+        }
+
+        .patient-pulse-wave {
+            width: 40px;
+            height: 20px;
+            opacity: 0.8;
+        }
+
+        .btn-add-patient {
+            background: transparent;
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            color: var(--text-muted);
+            padding: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-add-patient:hover {
+            border-color: var(--mint);
+            color: var(--mint);
+            background: rgba(102, 242, 193, 0.02);
+        }
+
+        /* --- Panel 3: Real-Time ECG Stream --- */
+        .ecg-stream-wrapper {
+            margin-bottom: 12px;
+            background: rgba(6, 9, 13, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 10px;
+            position: relative;
+        }
+
+        .ecg-canvas {
+            width: 100%;
+            height: 120px;
+            display: block;
+        }
+
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .vital-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 10px 14px;
+            transition: all 0.3s ease;
+        }
+
+        .vital-box:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(0, 200, 255, 0.15);
+        }
+
+        .vital-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .vital-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 4px;
+        }
+
+        /* --- Panels 4 & 6: CPR Guides --- */
+        .cpr-horizontal-flex {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-grow: 1;
+        }
+
+        .cpr-gauge-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            flex-shrink: 0;
+        }
+
+        .cpr-gauge-svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .cpr-gauge-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.05);
+            stroke-width: 8;
+        }
+
+        .cpr-gauge-bar {
+            fill: none;
+            stroke: var(--cyan);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 282.7;
+            stroke-dashoffset: 0; /* matches 100% */
+            transition: stroke-dashoffset 0.3s ease;
+        }
+
+        .cpr-gauge-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cpr-gauge-heart {
+            color: var(--danger-red);
+            font-size: 0.9rem;
+            animation: pulseHeart 0.6s infinite alternate;
+            animation-play-state: paused;
+        }
+
+        .cpr-gauge-rate {
+            font-family: monospace;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1;
+            margin-top: 2px;
+        }
+
+        .cpr-gauge-lbl {
+            font-size: 0.5rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cpr-details-flex {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-grow: 1;
+        }
+
+        .cpr-guide-quote {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            margin: 0;
+        }
+
+        .cpr-depth-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .cpr-depth-label span.optimal {
+            color: var(--mint);
+            font-weight: 700;
+        }
+
+        .cpr-depth-progress-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .cpr-depth-bar {
+            width: 85%;
+            height: 100%;
+            background: var(--mint);
+            border-radius: 4px;
+            box-shadow: 0 0 8px var(--mint);
+            position: absolute;
+            left: 0;
+            top: 0;
+            transition: width 0.3s ease;
+        }
+
+        .btn-metronome {
+            background: var(--mint);
+            color: #0B0F14;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            align-self: flex-start;
+            box-shadow: 0 4px 10px rgba(102, 242, 193, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .btn-metronome:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 242, 193, 0.35);
+        }
+
+        .btn-metronome.active {
+            background: var(--danger-red);
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(255, 55, 95, 0.2);
+        }
+
+        /* --- Panel 5 & 8: Emergency Protocol --- */
+        .protocol-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-grow: 1;
+        }
+
+        .protocol-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .protocol-box i {
+            color: var(--mint);
+            font-size: 1rem;
+            filter: drop-shadow(0 0 3px var(--mint-glow));
+        }
+
+        .protocol-box.cyan-icon i {
+            color: var(--cyan);
+            filter: drop-shadow(0 0 3px var(--cyan-glow));
+        }
+
+        .protocol-box.red-icon i {
+            color: var(--danger-red);
+            filter: drop-shadow(0 0 3px var(--danger-glow));
+        }
+
+        .protocol-box .lbl {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .protocol-box .val {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .protocol-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-protocol-cancel {
+            flex: 1;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            color: #fff;
+            padding: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-protocol-cancel:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-protocol-confirm {
+            flex: 1.5;
+            background: var(--mint);
+            color: #0B0F14;
+            border: none;
+            border-radius: 8px;
+            color: #0B0F14;
+            padding: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(102, 242, 193, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .btn-protocol-confirm:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(102, 242, 193, 0.35);
+        }
+
+        /* --- Panel 7: Patient Logs --- */
+        .logs-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 180px;
+            padding-right: 4px;
+        }
+
+        .log-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .log-time {
+            font-family: monospace;
+            color: var(--text-muted);
+            width: 60px;
+            flex-shrink: 0;
+        }
+
+        .log-text {
+            color: var(--text-primary);
+            flex-grow: 1;
+            padding: 0 8px;
+        }
+
+        .log-status {
+            font-family: monospace;
+            font-weight: 700;
+            text-align: right;
+            width: 60px;
+            flex-shrink: 0;
+        }
+
+        .log-status.green {
+            color: var(--mint);
+        }
+
+        .log-status.red {
+            color: var(--danger-red);
+        }
+
+        .log-status.white {
+            color: #fff;
+        }
+
+        /* Card Link action */
+        .card-link {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--mint);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.3s ease;
+        }
+
+        .card-link:hover {
+            color: #fff;
+        }
+
+        /* Bottom Status Footer (Split) */
+        .console-footer {
+            position: fixed;
+            bottom: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            height: 50px;
+            background: var(--bg-sidebar);
+            border-top: 1px solid rgba(102, 242, 193, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 99;
+        }
+
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .footer-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .footer-item i.green {
+            color: var(--mint);
+            filter: drop-shadow(0 0 3px var(--mint-glow));
+        }
+
+        .footer-item span.highlight {
+            color: var(--mint);
+            font-weight: 700;
+        }
+
+        .footer-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .footer-right i {
+            color: var(--cyan);
+        }
+
+        /* Add Patient Modal styles */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(1, 5, 12, 0.85);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: var(--bg-sidebar);
+            border: 1px solid var(--mint);
+            box-shadow: 0 0 25px var(--mint-glow);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            padding: 24px;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .form-group input,
+        .form-group select {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 10px;
+            color: #fff;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--mint);
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-modal-cancel {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .btn-modal-submit {
+            background: var(--mint);
+            color: #0B0F14;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* SOS Screen Flash Warning overlay */
+        #sos-screen-flash {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            border: 0px solid var(--danger-red);
+            box-shadow: inset 0 0 0 rgba(255, 55, 95, 0);
+            transition: all 0.3s ease;
+        }
+
+        #sos-screen-flash.triggered {
+            border-width: 10px;
+            box-shadow: inset 0 0 100px rgba(255, 55, 95, 0.5);
+            animation: warningFlash 1s infinite alternate;
+        }
+
+        /* Animations */
+        @keyframes pulseBeat {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        @keyframes pulseHeart {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.25); }
+        }
+
+        @keyframes pulseStatus {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 4px var(--mint); }
+            50% { transform: scale(1.3); box-shadow: 0 0 10px var(--mint); }
+        }
+
+        @keyframes pulseRed {
+            0% { box-shadow: 0 0 4px var(--danger-red); }
+            100% { box-shadow: 0 0 12px var(--danger-red); }
+        }
+
+        @keyframes warningFlash {
+            0% { box-shadow: inset 0 0 60px rgba(255, 55, 95, 0.3); }
+            100% { box-shadow: inset 0 0 120px rgba(255, 55, 95, 0.6); }
+        }
+
+        /* RTL adjustments */
+        [dir="rtl"] {
+            --sidebar-width: 250px;
+        }
+
+        [dir="rtl"] .sidebar {
+            border-right: none;
+            border-left: 1px solid rgba(102, 242, 193, 0.15);
+        }
+
+        [dir="rtl"] .console-footer {
+            left: 0;
+            right: var(--sidebar-width);
+            flex-direction: row-reverse;
+        }
+
+        [dir="rtl"] .search-container .search-icon {
+            left: auto;
+            right: 12px;
+        }
+
+        [dir="rtl"] .search-container .target-icon {
+            right: auto;
+            left: 12px;
+        }
+
+        [dir="rtl"] .search-container input {
+            padding: 8px 36px;
+        }
+
+        /* Dropdown popover styles */
+        .header-dropdown-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-menu-popover {
+            position: absolute;
+            top: 48px;
+            right: 0;
+            width: 280px;
+            background: rgba(6, 9, 13, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(102, 242, 193, 0.2);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+            animation: fadeInDropdown 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeInDropdown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        [dir="rtl"] .dropdown-menu-popover {
+            right: auto;
+            left: 0;
+        }
+
+        .dropdown-menu-popover .dropdown-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .dropdown-menu-popover .dropdown-header .badge {
+            background: rgba(102, 242, 193, 0.15);
+            color: var(--mint);
+            padding: 2px 8px;
+            border-radius: 50px;
+            font-size: 0.65rem;
+            border: 1px solid rgba(102, 242, 193, 0.2);
+        }
+
+        .dropdown-menu-popover .dropdown-header.user-info {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .user-avatar-large {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 1.5px solid var(--mint);
+            box-shadow: 0 0 8px var(--mint-glow);
+            flex-shrink: 0;
+        }
+
+        .user-avatar-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        [dir="rtl"] .user-details {
+            text-align: right;
+        }
+
+        .user-details .name {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .user-details .role {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        .dropdown-menu-popover .dropdown-list {
+            max-height: 260px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dropdown-menu-popover .dropdown-item {
+            padding: 12px 16px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            cursor: pointer;
+            transition: background 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .dropdown-menu-popover .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .dropdown-menu-popover .dropdown-item .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+
+        .dropdown-menu-popover .dropdown-item .dot.red {
+            background: var(--danger-red);
+            box-shadow: 0 0 6px var(--danger-red);
+        }
+
+        .dropdown-menu-popover .dropdown-item .dot.green {
+            background: var(--mint);
+            box-shadow: 0 0 6px var(--mint);
+        }
+
+        .dropdown-menu-popover .dropdown-item .item-content {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        [dir="rtl"] .dropdown-menu-popover .dropdown-item .item-content {
+            text-align: right;
+        }
+
+        .dropdown-menu-popover .dropdown-item .text {
+            font-size: 0.75rem;
+            line-height: 1.3;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .dropdown-menu-popover .dropdown-item .time {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .dropdown-menu-popover .dropdown-footer {
+            padding: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .dropdown-menu-popover .dropdown-footer button {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--mint);
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 6px 12px;
+            text-align: center;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-menu-popover .dropdown-footer button:hover {
+            background: rgba(102, 242, 193, 0.1);
+        }
+
+        .dropdown-link-item {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        [dir="rtl"] .dropdown-link-item {
+            text-align: right;
+            flex-direction: row-reverse;
+        }
+
+        .dropdown-link-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--mint);
+        }
+
+        .dropdown-link-item i {
+            color: var(--mint);
+            width: 16px;
+            text-align: center;
+        }
+
+        /* Settings popover items styling */
+        .settings-list {
+            padding: 4px 0;
+        }
+
+        .setting-item {
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        [dir="rtl"] .setting-item {
+            flex-direction: row-reverse;
+        }
+
+        .setting-item .label {
+            font-size: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .setting-toggle {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 4px 10px;
+            color: var(--text-primary);
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .setting-toggle:hover {
+            border-color: var(--mint);
+            background: rgba(102, 242, 193, 0.05);
+        }
+
+        .setting-toggle.active {
+            background: var(--mint);
+            color: #0b0f14;
+            border-color: var(--mint);
+            box-shadow: 0 0 8px rgba(102, 242, 193, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Screen flash border overlay for warning triggers -->
+    <div id="sos-screen-flash"></div>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Menu -->
+        <aside class="sidebar">
+            <div>
+                <div class="sidebar-logo" onclick="window.location.href='index.html'" style="cursor: pointer; display: flex; align-items: center; gap: 12px;">
+                    <div class="sidebar-logo-text">
+                        <h2>CureLink <span>V3</span></h2>
+                        <span class="sub-logo">Split-View Emergency Console</span>
+                    </div>
+                </div>
+
+                <div class="console-mode-container">
+                    <span class="console-mode-label">Console Mode</span>
+                    <div class="custom-console-dropdown">
+                        <button class="console-dropdown-trigger" onclick="toggleDropdown('console-mode-dropdown', event)">
+                            <span id="active-console-mode">Emergency Console</span>
+                            <i class="fas fa-chevron-down" style="font-size: 0.7rem; color: var(--mint);"></i>
+                        </button>
+                        <div class="custom-dropdown-popover dropdown-menu-popover" id="console-mode-dropdown">
+                            <div class="dropdown-list">
+                                <a href="#" class="dropdown-link-item" onclick="selectConsoleMode('emergency', 'Emergency Console', event)">Emergency Console</a>
+                                <a href="#" class="dropdown-link-item" onclick="selectConsoleMode('donor', 'Donor Hub', event)">Donor Hub</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="sidebar-menu">
+                    <li class="sidebar-menu-item" id="menu-overview" onclick="handleSidebarClick('overview', 'dashboard.html', this)">
+                        <i class="fas fa-chart-line"></i>
+                        <span class="menu-label">Overview</span>
+                    </li>
+                    <li class="sidebar-menu-item" id="menu-vitals" onclick="handleSidebarClick('vitals', 'dashboard-vitals.html', this)">
+                        <i class="fas fa-heart-pulse"></i>
+                        <span class="menu-label">Real-time Vitals</span>
+                    </li>
+                    <li class="sidebar-menu-item" id="menu-sos" onclick="handleSidebarClick('sos', 'dashboard-sos.html', this)">
+                        <i class="fas fa-bolt"></i>
+                        <span class="menu-label">SOS Command</span>
+                    </li>
+                    <li class="sidebar-menu-item" id="menu-logs" onclick="handleSidebarClick('logs', 'dashboard-logs.html', this)">
+                        <i class="fas fa-history"></i>
+                        <span class="menu-label">Patient Logs</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div>
+                <!-- System status dots -->
+                <div class="sidebar-status">
+                    <h3>SYSTEM STATUS</h3>
+                    <ul>
+                        <li><span class="status-dot green" id="status-link-dot"></span> <span class="status-text" id="status-link-text">Encrypted Link Active</span></li>
+                        <li><span class="status-dot green"></span> <span class="status-text">GPS: CONNECTED</span></li>
+                        <li><span class="status-dot green"></span> <span class="status-text">Server: ONLINE</span></li>
+                    </ul>
+                </div>
+
+                <!-- Ambulance details block -->
+                <div class="sidebar-ambulance">
+                    <div class="amb-icon-wrapper">
+                        <i class="fas fa-ambulance"></i>
+                    </div>
+                    <div class="amb-details">
+                        <span class="label">Ambulance Unit</span>
+                        <span class="value">AMB-7429</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Pane -->
+        <main class="main-content">
+            <!-- Header bar -->
+            <header class="top-header">
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" placeholder="Search vitals, patients, protocols...">
+                    <i class="fas fa-crosshairs target-icon" title="Scan coordinates"></i>
+                </div>
+
+                <div class="header-actions">
+                    <!-- Notifications Dropdown -->
+                    <div class="header-dropdown-wrapper">
+                        <div class="action-icon notification-btn" onclick="toggleDropdown('notification-dropdown', event)">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge" id="header-notif-badge">2</span>
+                        </div>
+                        <div class="dropdown-menu-popover" id="notification-dropdown">
+                            <div class="dropdown-header">
+                                <span>Notifications</span>
+                                <span class="badge">2 New</span>
+                            </div>
+                            <div class="dropdown-list">
+                                <div class="dropdown-item active" onclick="alert('Viewing notification details: O- Blood Stock Critical')">
+                                    <div class="dot red"></div>
+                                    <div class="item-content">
+                                        <p class="text">Critical shortage of O- blood type reported at Dubai central hub.</p>
+                                        <span class="time">2 mins ago</span>
+                                    </div>
+                                </div>
+                                <div class="dropdown-item" onclick="alert('Viewing notification details: Ambulance ETA Waypoint')">
+                                    <div class="dot green"></div>
+                                    <div class="item-content">
+                                        <p class="text">Ambulance Unit AMB-7429 waypoint reached. ETA 3.8 mins.</p>
+                                        <span class="time">15 mins ago</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dropdown-footer">
+                                <button class="btn-clear" onclick="clearNotifications(event)">Mark all as read</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings Dropdown -->
+                    <div class="header-dropdown-wrapper">
+                        <div class="action-icon settings-btn" onclick="toggleDropdown('settings-dropdown', event)">
+                            <i class="fas fa-cog"></i>
+                        </div>
+                        <div class="dropdown-menu-popover" id="settings-dropdown">
+                            <div class="dropdown-header">
+                                <span>Console Settings</span>
+                            </div>
+                            <div class="dropdown-list settings-list">
+                                <div class="setting-item">
+                                    <span class="label">Theme Mode</span>
+                                    <button class="setting-toggle" onclick="toggleThemeSetting(this, event)" id="setting-theme-btn">Dark</button>
+                                </div>
+                                <div class="setting-item">
+                                    <span class="label">Language Orientation</span>
+                                    <button class="setting-toggle" onclick="toggleLanguageSetting(this, event)" id="setting-lang-btn">EN</button>
+                                </div>
+                                <div class="setting-item">
+                                    <span class="label">Audio metronome</span>
+                                    <button class="setting-toggle active" onclick="toggleAudioSetting(this, event)" id="setting-audio-btn">On</button>
+                                </div>
+                                <div class="setting-item">
+                                    <span class="label">Auto-Broadcasting</span>
+                                    <button class="setting-toggle active" onclick="toggleAutoBroadcastSetting(this, event)" id="setting-broadcast-btn">On</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Profile Dropdown -->
+                    <div class="header-dropdown-wrapper">
+                        <div class="user-profile" onclick="toggleDropdown('profile-dropdown', event)" title="View profile console">
+                            <img src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=100&h=100&q=80" alt="Dr. John">
+                        </div>
+                        <div class="dropdown-menu-popover" id="profile-dropdown">
+                            <div class="dropdown-header user-info">
+                                <div class="user-avatar-large">
+                                    <img src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=100&h=100&q=80" alt="Dr. John">
+                                </div>
+                                <div class="user-details">
+                                    <span class="name">Dr. John Connor</span>
+                                    <span class="role">Lead Coordinator</span>
+                                </div>
+                            </div>
+                            <div class="dropdown-list">
+                                <a href="#" class="dropdown-link-item" onclick="alert('Profile Settings loaded.')"><i class="fas fa-user-gear"></i> Profile Settings</a>
+                                <a href="#" class="dropdown-link-item" onclick="alert('Encryption Key matched: CURE-AES-256')"><i class="fas fa-key"></i> Security Keys</a>
+                                <a href="#" class="dropdown-link-item" onclick="alert('Clinical databases synched.')"><i class="fas fa-database"></i> Database Console</a>
+                            </div>
+                            <div class="dropdown-footer">
+                                <button class="btn-logout" onclick="handleLogout()">Logout Session</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overview View (SPA) -->
+            <div class="dashboard-grid" id="view-overview">
+                
+                <!-- Left Column -->
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <!-- Map Card -->
+                    <div class="console-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-location-dot" style="color: var(--mint);"></i>
+                                <span class="map-unit-label">Ambulance Unit</span>
+                            </div>
+                            <div class="live-sos-badge" id="sos-badge-state">LIVE SOS SIGNAL</div>
+                        </div>
+                        <div class="map-wrapper">
+                            <div id="console-map"></div>
+                            <div class="map-overlay-coordinates">
+                                <div>
+                                    <span class="label">LAT / LNG</span>
+                                    <span id="map-coord-display">25.2048° N / 55.2708° E</span>
+                                </div>
+                                <div style="text-align: right;">
+                                    <span class="label">STREET ADDRESS</span>
+                                    <span id="map-addr-display">Sheikh Zayed Road, Zone 4</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Emergency Protocol -->
+                    <div class="console-card mint-theme">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-shield-halved" style="color: var(--mint);"></i>
+                                <span>Emergency Protocol</span>
+                            </div>
+                            <span style="font-family: monospace; font-size: 0.75rem; color: var(--mint);" id="protocol-patient-id">PATIENT ID: #8291</span>
+                        </div>
+                        <div class="protocol-grid">
+                            <div class="protocol-box">
+                                <i class="fas fa-phone-flip"></i>
+                                <span class="lbl">Next of Kin</span>
+                                <span class="val" id="protocol-kin">Mary Jane Doe</span>
+                            </div>
+                            <div class="protocol-box cyan-icon">
+                                <i class="fas fa-droplet"></i>
+                                <span class="lbl">Blood Type</span>
+                                <span class="val" id="protocol-blood">A- Negative</span>
+                            </div>
+                            <div class="protocol-box red-icon">
+                                <i class="fas fa-triangle-exclamation"></i>
+                                <span class="lbl">Allergies</span>
+                                <span class="val" id="protocol-allergies">Penicillin, Latex</span>
+                            </div>
+                        </div>
+                        <div class="protocol-actions">
+                            <button class="btn-protocol-cancel" onclick="handleProtocolCancel()"><i class="fas fa-xmark"></i> CANCEL ALERT</button>
+                            <button class="btn-protocol-confirm" onclick="handleProtocolConfirm()"><i class="fas fa-triangle-exclamation"></i> CONFIRM SOS</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center Column -->
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <!-- Active Patients List -->
+                    <div class="console-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-users" style="color: var(--mint);"></i>
+                                <span>Active Patients</span>
+                            </div>
+                            <a href="#" class="card-link" onclick="alert('Displaying clinical registry database...')">VIEW ALL <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                        <div class="patients-list" id="active-patients-container">
+                            <!-- Patient Rows populated here -->
+                        </div>
+                        <button class="btn-add-patient" onclick="toggleAddPatientModal(true)"><i class="fas fa-plus"></i> ADD PATIENT</button>
+                    </div>
+
+                    <!-- CPR Rhythm Guide (Vertical layout matching the middle block) -->
+                    <div class="console-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-heartbeat" style="color: var(--cyan);"></i>
+                                <span>CPR Rhythm Guide</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 10px 0;">
+                            <div class="cpr-gauge-container">
+                                <svg class="cpr-gauge-svg">
+                                    <circle class="cpr-gauge-bg" cx="50" cy="50" r="45"></circle>
+                                    <circle class="cpr-gauge-bar vertical-gauge-bar" cx="50" cy="50" r="45"></circle>
+                                </svg>
+                                <div class="cpr-gauge-text">
+                                    <i class="fas fa-heart cpr-gauge-heart"></i>
+                                    <span class="cpr-gauge-rate">100</span>
+                                    <span class="cpr-gauge-lbl">COMP / MIN</span>
+                                </div>
+                            </div>
+                            <div style="width: 100%;">
+                                <h4 class="cpr-guide-quote">"Push Hard and Fast"</h4>
+                                <div style="margin-top: 10px; text-align: left;">
+                                    <div class="cpr-depth-label">
+                                        <span>Compression Depth</span>
+                                        <span class="optimal">Optimal</span>
+                                    </div>
+                                    <div class="cpr-depth-progress-container" style="margin-top: 5px;">
+                                        <div class="cpr-depth-bar"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn-metronome" onclick="toggleCprMetronome(this)" style="align-self: center; width: 100%;"><i class="fas fa-wave-square"></i> START METRONOME</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <!-- Real-Time ECG Stream -->
+                    <div class="console-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-wave-square" style="color: var(--cyan);"></i>
+                                <span>Real-time ECG Stream</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <span style="font-size: 0.7rem; color: var(--text-muted); font-family: monospace;">CHANNEL 01 • PRECORDIAL LEAD V3</span>
+                                <span style="font-family: monospace; font-size: 1.1rem; color: var(--mint); font-weight: 700; text-shadow: 0 0 6px var(--mint-glow);" id="ecg-bpm-readout">72 BPM</span>
+                            </div>
+                        </div>
+                        <div class="ecg-stream-wrapper">
+                            <canvas id="ecg-stream-canvas" class="ecg-canvas"></canvas>
+                        </div>
+                        <div class="vitals-grid">
+                            <div class="vital-box">
+                                <div class="vital-label">SpO2</div>
+                                <div class="vital-value" id="vital-spo2">98%</div>
+                            </div>
+                            <div class="vital-box">
+                                <div class="vital-label">Temp</div>
+                                <div class="vital-value" id="vital-temp">36.7°C</div>
+                            </div>
+                            <div class="vital-box">
+                                <div class="vital-label">NIBP</div>
+                                <div class="vital-value" id="vital-nibp">120/80</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CPR Rhythm Guide (Horizontal Layout) -->
+                    <div class="console-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-heartbeat" style="color: var(--cyan);"></i>
+                                <span>CPR Rhythm Guide</span>
+                            </div>
+                        </div>
+                        <div class="cpr-horizontal-flex">
+                            <div class="cpr-gauge-container">
+                                <svg class="cpr-gauge-svg">
+                                    <circle class="cpr-gauge-bg" cx="50" cy="50" r="45"></circle>
+                                    <circle class="cpr-gauge-bar horizontal-gauge-bar" cx="50" cy="50" r="45"></circle>
+                                </svg>
+                                <div class="cpr-gauge-text">
+                                    <i class="fas fa-heart cpr-gauge-heart"></i>
+                                    <span class="cpr-gauge-rate">100</span>
+                                    <span class="cpr-gauge-lbl">COMP / MIN</span>
+                                </div>
+                            </div>
+                            <div class="cpr-details-flex">
+                                <h4 class="cpr-guide-quote">"Push Hard and Fast"</h4>
+                                <div>
+                                    <div class="cpr-depth-label">
+                                        <span>Compression Depth</span>
+                                        <span class="optimal">Optimal</span>
+                                    </div>
+                                    <div class="cpr-depth-progress-container" style="margin-top: 5px;">
+                                        <div class="cpr-depth-bar"></div>
+                                    </div>
+                                </div>
+                                <button class="btn-metronome" onclick="toggleCprMetronome(this)"><i class="fas fa-wave-square"></i> START METRONOME</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom split column (Logs & Duplicate Protocol) -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <!-- Patient Logs -->
+                        <div class="console-card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fas fa-clock-rotate-left" style="color: var(--mint);"></i>
+                                    <span>Patient Logs</span>
+                                </div>
+                                <a href="#" class="card-link" onclick="alert('Opening clinical trace logs...')">FULL HISTORY <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                            <div class="logs-wrapper" id="patient-logs-container">
+                                <!-- Log rows populated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Right Emergency Protocol -->
+                        <div class="console-card mint-theme">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fas fa-shield-halved" style="color: var(--mint);"></i>
+                                    <span>Emergency Protocol</span>
+                                </div>
+                                <span style="font-family: monospace; font-size: 0.65rem; color: var(--mint);">AMB-7429 ETA 4.2 MIN</span>
+                            </div>
+                            <div class="protocol-grid">
+                                <div class="protocol-box">
+                                    <i class="fas fa-phone-flip"></i>
+                                    <span class="lbl">Next of Kin</span>
+                                    <span class="val">Mary Jane Doe</span>
+                                </div>
+                                <div class="protocol-box cyan-icon">
+                                    <i class="fas fa-droplet"></i>
+                                    <span class="lbl">Blood Type</span>
+                                    <span class="val">A- Negative</span>
+                                </div>
+                                <div class="protocol-box red-icon">
+                                    <i class="fas fa-triangle-exclamation"></i>
+                                    <span class="lbl">Allergies</span>
+                                    <span class="val">Penicillin, Latex</span>
+                                </div>
+                            </div>
+                            <div class="protocol-actions">
+                                <button class="btn-protocol-cancel" onclick="handleProtocolCancel()"><i class="fas fa-xmark"></i> CANCEL</button>
+                                <button class="btn-protocol-confirm" onclick="handleProtocolConfirm()"><i class="fas fa-check"></i> CONFIRM</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Vitals View (SPA) -->
+            <div id="view-vitals" style="display: none; flex-direction: row; gap: 16px; width: 100%;">
+                <!-- Left Section: Large Waveform Monitors -->
+                <div style="flex: 2; display: flex; flex-direction: column; gap: 16px;">
+                    <div class="console-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-wave-square" style="color: var(--cyan);"></i>
+                                <span>Multi-Channel Live Telemetry</span>
+                            </div>
+                            <span style="font-family: monospace; font-size: 0.75rem; color: var(--text-muted);" id="vitals-patient-readout">John Doe | 38 yrs | CRITICAL</span>
+                        </div>
+                        <!-- Canvas containers for 3 waves -->
+                        <div style="display: flex; flex-direction: column; gap: 10px; background: rgba(6, 9, 13, 0.4); border-radius: 12px; padding: 12px;">
+                            <div>
+                                <span style="font-size: 0.65rem; color: var(--cyan); text-transform: uppercase; font-family: monospace;">ECG Lead II (72 BPM)</span>
+                                <canvas id="vitals-ecg-canvas" style="width: 100%; height: 90px; display: block;"></canvas>
+                            </div>
+                            <div>
+                                <span style="font-size: 0.65rem; color: var(--mint); text-transform: uppercase; font-family: monospace;">SpO2 Plethysmogram (98%)</span>
+                                <canvas id="vitals-spo2-canvas" style="width: 100%; height: 90px; display: block;"></canvas>
+                            </div>
+                            <div>
+                                <span style="font-size: 0.65rem; color: #ffcc00; text-transform: uppercase; font-family: monospace;">Respiration Rate (16 RPM)</span>
+                                <canvas id="vitals-resp-canvas" style="width: 100%; height: 90px; display: block;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="console-card mint-theme">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-microscope" style="color: var(--mint);"></i>
+                                <span>Diagnostic Assessment</span>
+                            </div>
+                        </div>
+                        <p style="font-size: 0.8rem; line-height: 1.5; color: var(--text-primary); margin: 0;">
+                            Wearable telemetry syncing completed successfully. Cardiovascular and respiratory signatures are active. Autonomic response levels indicate standard stress recovery coefficients. Tachycardia detection automation is enabled with a safety threshold of 120 BPM.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Section: Vitals Grid & Stress Simulator -->
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 16px;">
+                    <div class="console-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-heart-pulse" style="color: var(--cyan);"></i>
+                                <span>Diagnostics HUD</span>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                            <div class="vital-box">
+                                <div class="vital-label">Heart Rate</div>
+                                <div class="vital-value" id="hud-vitals-hr" style="color: var(--mint);">72 BPM</div>
+                            </div>
+                            <div class="vital-box">
+                                <div class="vital-label">SpO2</div>
+                                <div class="vital-value" id="hud-vitals-spo2">98%</div>
+                            </div>
+                            <div class="vital-box">
+                                <div class="vital-label">Body Temp</div>
+                                <div class="vital-value" id="hud-vitals-temp">36.7°C</div>
+                            </div>
+                            <div class="vital-box">
+                                <div class="vital-label">Blood Press</div>
+                                <div class="vital-value" id="hud-vitals-nibp">120/80</div>
+                            </div>
+                            <div class="vital-box">
+                                <div class="vital-label">Respiration</div>
+                                <div class="vital-value" style="color: #ffcc00;">16 RPM</div>
+                            </div>
+                            <div class="vital-box">
+                                <div class="vital-label">Glucose</div>
+                                <div class="vital-value" style="color: var(--cyan);">110 mg/dL</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="console-card mint-theme">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-sliders" style="color: var(--mint);"></i>
+                                <span>Stress Simulator</span>
+                            </div>
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px;">
+                            Simulate heart rate anomalies to test clinical drone dispatch protocols.
+                        </p>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                                <span>Adjust heart rate:</span>
+                                <span id="vitals-slider-val" style="font-family: monospace; font-weight: 700; color: var(--mint);">72 BPM</span>
+                            </div>
+                            <input type="range" id="vitals-stress-slider" min="50" max="170" value="72" oninput="simulateVitalsStress(this.value)" style="width: 100%; accent-color: var(--mint); cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SOS Command View (SPA) -->
+            <div id="view-sos" style="display: none; grid-template-columns: 1.8fr 1fr; gap: 16px; width: 100%;">
+                <!-- Left Section: Large Command Map -->
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <div class="console-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-map-location-dot" style="color: var(--mint);"></i>
+                                <span>Emergency Dispatch Map</span>
+                            </div>
+                        </div>
+                        <div class="map-wrapper">
+                            <div id="sos-big-map" style="width: 100%; height: 350px; border-radius: 12px; background: #0B0F14;"></div>
+                            <div class="map-overlay-coordinates">
+                                <div>
+                                    <span class="label">SATELLITE BEACON LINK</span>
+                                    <span style="color: var(--mint); font-family: monospace;">CONNECTED [AES-256 SYNCED]</span>
+                                </div>
+                                <div style="text-align: right;">
+                                    <span class="label">LATENCY / SIGNAL</span>
+                                    <span style="color: var(--cyan); font-family: monospace;">5ms / STRONG</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Section: SOS Button & Stepper -->
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <!-- Hold SOS button center -->
+                    <div class="console-card" style="align-items: center; justify-content: center; text-align: center; padding: 24px;">
+                        <span class="console-mode-label" style="margin-bottom: 12px;">BEACON EMITTER</span>
+                        <div class="sos-btn-wrapper" style="position: relative; width: 120px; height: 120px; display: flex; justify-content: center; align-items: center;">
+                            <div class="pulse-ring" id="sos-pulse-1" style="width: 100px; height: 100px; display: none;"></div>
+                            <div class="pulse-ring" id="sos-pulse-2" style="width: 100px; height: 100px; display: none; animation-delay: 0.5s;"></div>
+                            <button id="sos-hud-btn" class="sos-btn" style="width: 100px; height: 100px; font-size: 1.5rem; font-weight: 900; background: radial-gradient(circle, #ff4b4b, #b30000); border: 4px solid rgba(255,255,255,0.15); box-shadow: 0 0 30px rgba(255,0,0,0.4);" onmousedown="startSosHold(event)" ontouchstart="startSosHold(event)" onmouseup="cancelSosHold()" onmouseleave="cancelSosHold()" ontouchend="cancelSosHold()">SOS</button>
+                        </div>
+                        <div id="sos-hud-status" class="glass danger-glow-border" style="margin-top: 16px; padding: 8px 16px; border-radius: 20px; font-size: 0.75rem;">
+                            <p style="color: var(--text-muted); margin: 0;"><i class="fas fa-circle-info"></i> Press and hold for 2s to activate</p>
+                        </div>
+                    </div>
+
+                    <!-- Dispatch Checklist timeline -->
+                    <div class="console-card mint-theme" style="padding: 16px;">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-list-check" style="color: var(--mint);"></i>
+                                <span>Dispatch Checklist</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 12px; font-size: 0.8rem; padding: 4px 0;">
+                            <div style="display: flex; align-items: center; gap: 10px; opacity: 0.4;" id="sos-step-1">
+                                <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted);" class="step-dot"></div>
+                                <span class="step-label">AES-256 Cryptographic Link secured</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; opacity: 0.4;" id="sos-step-2">
+                                <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted);" class="step-dot"></div>
+                                <span class="step-label">Wearable health profile transmitted</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; opacity: 0.4;" id="sos-step-3">
+                                <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted);" class="step-dot"></div>
+                                <span class="step-label">Emergency response center notified</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; opacity: 0.4;" id="sos-step-4">
+                                <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted);" class="step-dot"></div>
+                                <span class="step-label" id="sos-step-eta" style="font-weight: 700;">Ambulance Unit Dispatch: Standby</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patient Logs View (SPA) -->
+            <div id="view-logs" style="display: none; flex-direction: row; gap: 16px; width: 100%;">
+                <!-- Left Section: Large Logs History Audit -->
+                <div style="flex: 2; display: flex; flex-direction: column; gap: 16px;">
+                    <div class="console-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-clipboard-list" style="color: var(--mint);"></i>
+                                <span>Clinical Ledger & Audit Trail</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <input type="text" id="logs-search-input" placeholder="Search comments..." oninput="filterLogsTable(this.value)" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 4px 10px; color: #fff; font-size: 0.75rem; outline: none;">
+                            </div>
+                        </div>
+                        <div style="max-height: 380px; overflow-y: auto; padding-right: 4px;">
+                            <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left;" id="vitals-logs-table">
+                                <thead>
+                                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.08); color: var(--text-muted);">
+                                        <th style="padding: 10px;">Time</th>
+                                        <th style="padding: 10px;">Category</th>
+                                        <th style="padding: 10px;">Comment / Event Description</th>
+                                        <th style="padding: 10px; text-align: right;">Status / Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vitals-logs-table-body">
+                                    <!-- Log entries generated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Section: Add Manual Log Entry & Encryption block -->
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 16px;">
+                    <div class="console-card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-pen-to-square" style="color: var(--mint);"></i>
+                                <span>Add Ledger Entry</span>
+                            </div>
+                        </div>
+                        <form onsubmit="submitNewManualLog(event)" style="display: flex; flex-direction: column; gap: 12px;">
+                            <div class="form-group" style="margin:0;">
+                                <label>Event Category</label>
+                                <select id="manual-log-category" style="padding: 8px;">
+                                    <option value="VITALS">Vitals Diagnostic</option>
+                                    <option value="MEDICATION">Medication Administered</option>
+                                    <option value="TRANSPORT">Ambulance Transit</option>
+                                    <option value="SYSTEM">System Action</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label>Log Details / Comment</label>
+                                <input type="text" id="manual-log-text" required placeholder="e.g. Injected 10ml Epinephrine" style="padding: 8px;">
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label>Security Passkey</label>
+                                <input type="password" id="manual-log-passkey" required placeholder="••••" style="padding: 8px;">
+                            </div>
+                            <button type="submit" class="btn-modal-submit" style="padding: 10px; width: 100%; border-radius: 8px;">Submit secure log</button>
+                        </form>
+                    </div>
+
+                    <div class="console-card mint-theme">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fas fa-cubes" style="color: var(--mint);"></i>
+                                <span>Encrypted Block Sync</span>
+                            </div>
+                        </div>
+                        <div style="font-family: monospace; font-size: 0.65rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 6px;">
+                            <div><span style="color: var(--mint);">VALIDATOR:</span> CureLink-Dubai-Node-104</div>
+                            <div><span style="color: var(--mint);">HASH:</span> a091d3ff88b1cc92ee88ff...</div>
+                            <div><span style="color: var(--mint);">PREV_HASH:</span> 4ccf88d1bc2ee9910dcc4...</div>
+                            <div><span style="color: var(--mint);">LEDGER STATUS:</span> Syncing...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer status bar (Unified bottom HUD details) -->
+        <footer class="console-footer">
+            <div class="footer-left">
+                <div class="footer-item">
+                    <i class="fas fa-ambulance green"></i>
+                    <span>Ambulance Unit: <span class="highlight">AMB-7429</span></span>
+                </div>
+                <div class="footer-item">
+                    <i class="fas fa-wifi green"></i>
+                    <span>Connection: <span class="highlight">Strong</span></span>
+                </div>
+                <div class="footer-item">
+                    <i class="fas fa-battery-three-quarters green"></i>
+                    <span>Battery: <span class="highlight">85%</span></span>
+                </div>
+                <div class="footer-item">
+                    <i class="fas fa-clock"></i>
+                    <span>Time: <span id="footer-time-display">14:22:45</span></span>
+                </div>
+            </div>
+            <div class="footer-right">
+                <span><i class="fas fa-sun"></i> 34°C</span>
+                <span>Dubai, UAE</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal for adding patients -->
+    <div class="modal-overlay" id="add-patient-modal">
+        <div class="modal-card">
+            <h3>Add New Active Patient</h3>
+            <form onsubmit="submitNewPatient(event)">
+                <div class="form-group">
+                    <label>Patient Full Name</label>
+                    <input type="text" id="new-patient-name" required placeholder="e.g. John Doe">
+                </div>
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Age</label>
+                        <input type="number" id="new-patient-age" required placeholder="e.g. 38">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Condition Status</label>
+                        <select id="new-patient-status">
+                            <option value="CRITICAL">Critical</option>
+                            <option value="STABLE" selected>Stable</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Next of Kin</label>
+                    <input type="text" id="new-patient-kin" placeholder="e.g. Mary Jane Doe">
+                </div>
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Blood Type</label>
+                        <input type="text" id="new-patient-blood" placeholder="e.g. O-">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Allergies</label>
+                        <input type="text" id="new-patient-allergies" placeholder="e.g. Penicillin">
+                    </div>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-modal-cancel" onclick="toggleAddPatientModal(false)">Cancel</button>
+                    <button type="submit" class="btn-modal-submit">Register Patient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Leaflet.js and dependencies -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // --- Static Patient data mockup ---
+        let patientsData = [
+            { id: '#8291', name: 'John Doe', age: 38, status: 'CRITICAL', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&h=80&q=80', pulse: true, kin: 'Mary Jane Doe', blood: 'A- Negative', allergies: 'Penicillin, Latex' },
+            { id: '#4510', name: 'Sarah Chen', age: 29, status: 'STABLE', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&h=80&q=80', pulse: false, kin: 'James Chen', blood: 'O+ Positive', allergies: 'None' },
+            { id: '#2290', name: 'Omar Al-Farsi', age: 45, status: 'STABLE', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&h=80&q=80', pulse: false, kin: 'Laila Al-Farsi', blood: 'B+ Positive', allergies: 'Sulfa Drugs' },
+            { id: '#6612', name: 'Aisha Khan', age: 31, status: 'STABLE', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&h=80&q=80', pulse: false, kin: 'Zain Khan', blood: 'AB+ Positive', allergies: 'Latex' }
+        ];
+
+        let logsData = [
+            { time: '14:22:15', text: 'Oxygen saturation stabilized', val: '98%', status: 'green' },
+            { time: '14:20:45', text: 'Tachycardia alert triggered (104 BPM)', val: '104 BPM', status: 'red' },
+            { time: '14:15:30', text: 'Blood pressure updated', val: '120/80', status: 'white' },
+            { time: '14:12:05', text: 'System initialization complete', val: '✔ OK', status: 'green' }
+        ];
+
+        // Currently selected patient index
+        let activePatientIndex = 0;
+
+        // --- Leaflet Map Dubai Route animation ---
+        let mapInstance = null;
+        let ambulanceMarker = null;
+        let routePolyline = null;
+        let userCoords = [25.2048, 55.2708]; // Patient location (Sheikh Zayed Road)
+        let hospitalCoords = [25.2297, 55.2893]; // Hospital location (near World Trade Centre)
+        
+        const routePoints = [
+            hospitalCoords,
+            [25.2235, 55.2840],
+            [25.2180, 55.2798],
+            [25.2120, 55.2750],
+            userCoords
+        ];
+
+        let currentRouteIndex = 0;
+        let currentSubStep = 0;
+        const totalSubSteps = 80;
+        let mapInterval = null;
+
+        function initializeDashboardMap() {
+            if (mapInstance) return;
+
+            mapInstance = L.map('console-map', {
+                zoomControl: false,
+                attributionControl: false
+            }).setView([25.2150, 55.2800], 13);
+
+            // Dark tiles CartoDB Dark Matter
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                maxZoom: 20
+            }).addTo(mapInstance);
+
+            // Zoom buttons custom style
+            L.control.zoom({ position: 'topright' }).addTo(mapInstance);
+
+            // Custom markers
+            const patientIcon = L.divIcon({
+                className: 'custom-patient-marker',
+                html: '<div class="patient-marker-core"></div>',
+                iconSize: [14, 14],
+                iconAnchor: [7, 7]
+            });
+
+            const hospitalIcon = L.divIcon({
+                className: 'custom-hospital-marker',
+                html: '<div class="hospital-marker-core"><i class="fas fa-hospital"></i></div>',
+                iconSize: [22, 22],
+                iconAnchor: [11, 11]
+            });
+
+            const ambulanceIcon = L.divIcon({
+                className: 'custom-ambulance-marker',
+                html: '<div class="ambulance-marker-core"><i class="fas fa-ambulance"></i></div>',
+                iconSize: [26, 26],
+                iconAnchor: [13, 13]
+            });
+
+            // Markers overlay
+            L.marker(userCoords, { icon: patientIcon }).addTo(mapInstance).bindPopup("<b>Emergency Call Node</b><br>Sheikh Zayed Road, Zone 4");
+            L.marker(hospitalCoords, { icon: hospitalIcon }).addTo(mapInstance).bindPopup("<b>Dubai World Trade Centre Hospital</b><br>Dispatch hub");
+
+            // Neon line
+            routePolyline = L.polyline(routePoints, {
+                color: '#00C8FF',
+                weight: 4,
+                opacity: 0.8,
+                dashArray: '5, 8'
+            }).addTo(mapInstance);
+
+            ambulanceMarker = L.marker(hospitalCoords, { icon: ambulanceIcon }).addTo(mapInstance).bindPopup("<b>Ambulance AMB-7429</b><br>ETA 4.2 MIN");
+
+            startAmbulanceAnimation();
+        }
+
+        function startAmbulanceAnimation() {
+            if (mapInterval) clearInterval(mapInterval);
+
+            currentRouteIndex = 0;
+            currentSubStep = 0;
+
+            mapInterval = setInterval(() => {
+                if (currentRouteIndex >= routePoints.length - 1) {
+                    // loop back
+                    currentRouteIndex = 0;
+                    currentSubStep = 0;
+                    return;
+                }
+
+                const startPoint = routePoints[currentRouteIndex];
+                const endPoint = routePoints[currentRouteIndex + 1];
+
+                currentSubStep++;
+                const ratio = currentSubStep / totalSubSteps;
+                const lat = startPoint[0] + (endPoint[0] - startPoint[0]) * ratio;
+                const lng = startPoint[1] + (endPoint[1] - startPoint[1]) * ratio;
+
+                ambulanceMarker.setLatLng([lat, lng]);
+
+                // jitter display coordinates slightly to feel "live"
+                const jitterLat = (lat + (Math.random() - 0.5) * 0.0001).toFixed(4);
+                const jitterLng = (lng + (Math.random() - 0.5) * 0.0001).toFixed(4);
+                document.getElementById('map-coord-display').innerText = `${jitterLat}° N / ${jitterLng}° E`;
+
+                if (currentSubStep >= totalSubSteps) {
+                    currentRouteIndex++;
+                    currentSubStep = 0;
+                }
+            }, 60);
+        }
+
+        // --- Real-time ECG waveform canvas stream ---
+        let ecgCanvas = null;
+        let ecgCtx = null;
+        let ecgBPM = 72;
+        let ecgTime = 0;
+        let ecgPoints = [];
+        let ecgAnimationId = null;
+
+        function initECGStream() {
+            ecgCanvas = document.getElementById('ecg-stream-canvas');
+            if (!ecgCanvas) return;
+
+            ecgCtx = ecgCanvas.getContext('2d');
+            resizeEcgCanvas();
+
+            window.addEventListener('resize', resizeEcgCanvas);
+            drawEcgFrame();
+        }
+
+        function resizeEcgCanvas() {
+            if (!ecgCanvas) return;
+            ecgCanvas.width = ecgCanvas.offsetWidth;
+            ecgCanvas.height = ecgCanvas.offsetHeight;
+        }
+
+        // Mathematical representation of ECG complex
+        function getEcgYValue(x) {
+            const width = ecgCanvas.width;
+            const height = ecgCanvas.height;
+            const centerY = height / 2;
+
+            // Normalize beat window based on BPM
+            const beatWidth = 140; // width of one pulse block
+            const period = (60 / ecgBPM) * 120; // period pixels
+            const mod = x % period;
+
+            if (mod < 20) return centerY; // flat baseline
+            
+            // P wave
+            if (mod >= 20 && mod < 35) {
+                const t = (mod - 20) / 15;
+                return centerY - Math.sin(t * Math.PI) * 4;
+            }
+            
+            if (mod >= 35 && mod < 45) return centerY; // baseline
+
+            // QRS Complex
+            if (mod >= 45 && mod < 48) {
+                const t = (mod - 45) / 3;
+                return centerY + t * 6; // Q drop
+            }
+            if (mod >= 48 && mod < 53) {
+                const t = (mod - 48) / 5;
+                return centerY + 6 - t * 45; // R spike
+            }
+            if (mod >= 53 && mod < 57) {
+                const t = (mod - 53) / 4;
+                return centerY - 39 + t * 50; // S drop
+            }
+            if (mod >= 57 && mod < 62) {
+                const t = (mod - 57) / 5;
+                return centerY + 11 - t * 11; // return to baseline
+            }
+
+            if (mod >= 62 && mod < 75) return centerY; // baseline
+
+            // T wave
+            if (mod >= 75 && mod < 100) {
+                const t = (mod - 75) / 25;
+                return centerY - Math.sin(t * Math.PI) * 8;
+            }
+
+            return centerY; // baseline
+        }
+
+        function drawEcgFrame() {
+            if (!ecgCanvas || !ecgCtx) return;
+
+            const W = ecgCanvas.width;
+            const H = ecgCanvas.height;
+
+            ecgCtx.fillStyle = 'rgba(11, 15, 20, 0.2)'; // trail transparency fade
+            ecgCtx.fillRect(0, 0, W, H);
+
+            // Draw grid lines
+            ecgCtx.strokeStyle = 'rgba(0, 200, 255, 0.05)';
+            ecgCtx.lineWidth = 0.5;
+            ecgCtx.beginPath();
+            for (let x = 0; x < W; x += 15) {
+                ecgCtx.moveTo(x, 0);
+                ecgCtx.lineTo(x, H);
+            }
+            for (let y = 0; y < H; y += 15) {
+                ecgCtx.moveTo(0, y);
+                ecgCtx.lineTo(W, y);
+            }
+            ecgCtx.stroke();
+
+            // Draw scrolling ECG wave
+            ecgCtx.strokeStyle = '#00C8FF';
+            ecgCtx.lineWidth = 2;
+            ecgCtx.shadowColor = 'rgba(0, 200, 255, 0.5)';
+            ecgCtx.shadowBlur = 8;
+
+            ecgCtx.beginPath();
+
+            ecgTime += 2;
+            if (ecgTime > 50000) ecgTime = 0;
+
+            for (let x = 0; x < W; x++) {
+                const y = getEcgYValue(ecgTime + x);
+                if (x === 0) ecgCtx.moveTo(x, y);
+                else ecgCtx.lineTo(x, y);
+            }
+
+            ecgCtx.stroke();
+
+            // Draw lead sweeps cursor node
+            const cursorY = getEcgYValue(ecgTime + W - 2);
+            ecgCtx.beginPath();
+            ecgCtx.arc(W - 2, cursorY, 4, 0, Math.PI * 2);
+            ecgCtx.fillStyle = '#fff';
+            ecgCtx.shadowColor = '#fff';
+            ecgCtx.shadowBlur = 10;
+            ecgCtx.fill();
+
+            // Reset shadows
+            ecgCtx.shadowBlur = 0;
+
+            ecgAnimationId = requestAnimationFrame(drawEcgFrame);
+        }
+
+        // --- CPR Metronome & audio synthesizer ---
+        let cprInterval = null;
+        let isMetronomeActive = false;
+        let cprBeatCount = 0;
+        let audioCtx = null;
+
+        function playMetronomeTick() {
+            if (audioEnabled) {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+
+                // Synth short organic click/beep
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime); // click frequency
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            }
+
+            // Animate heart visual indicators
+            const hearts = document.querySelectorAll('.cpr-gauge-heart');
+            hearts.forEach(h => {
+                h.style.transform = 'scale(1.3)';
+                h.style.color = 'var(--danger-red)';
+                setTimeout(() => {
+                    h.style.transform = 'scale(1)';
+                }, 100);
+            });
+
+            // Animate progress gauges
+            cprBeatCount = (cprBeatCount + 1) % 10;
+            const progressPct = (cprBeatCount / 10) * 282.7;
+            const bars = document.querySelectorAll('.cpr-gauge-bar');
+            bars.forEach(bar => {
+                bar.style.strokeDashoffset = 282.7 - progressPct;
+            });
+
+            // Jitter compression depth bar to feel dynamic
+            const depthBars = document.querySelectorAll('.cpr-depth-bar');
+            depthBars.forEach(db => {
+                const depthJitter = 75 + Math.floor(Math.random() * 20); // 75% to 95%
+                db.style.width = `${depthJitter}%`;
+            });
+        }
+
+        function toggleCprMetronome(btn) {
+            const btns = document.querySelectorAll('.btn-metronome');
+
+            if (isMetronomeActive) {
+                // Stop metronome
+                clearInterval(cprInterval);
+                isMetronomeActive = false;
+                
+                btns.forEach(b => {
+                    b.innerHTML = '<i class="fas fa-wave-square"></i> START METRONOME';
+                    b.classList.remove('active');
+                });
+
+                // Reset circles
+                document.querySelectorAll('.cpr-gauge-bar').forEach(bar => {
+                    bar.style.strokeDashoffset = 0;
+                });
+                document.querySelectorAll('.cpr-depth-bar').forEach(db => {
+                    db.style.width = '85%';
+                });
+            } else {
+                // Start metronome at 100 BPM (600ms interval)
+                cprBeatCount = 0;
+                playMetronomeTick();
+                cprInterval = setInterval(playMetronomeTick, 600);
+                isMetronomeActive = true;
+
+                btns.forEach(b => {
+                    b.innerHTML = '<i class="fas fa-square"></i> STOP METRONOME';
+                    b.classList.add('active');
+                });
+            }
+        }
+
+        // --- Render Patients and Logs functions ---
+        function renderPatientsList() {
+            const container = document.getElementById('active-patients-container');
+            if (!container) return;
+
+            container.innerHTML = '';
+            patientsData.forEach((pat, idx) => {
+                const isSelected = idx === activePatientIndex;
+                const row = document.createElement('div');
+                row.className = `patient-row ${isSelected ? 'selected' : ''}`;
+                if (isSelected) {
+                    row.style.borderColor = 'var(--mint)';
+                    row.style.background = 'rgba(102, 242, 193, 0.04)';
+                }
+                row.style.cursor = 'pointer';
+                row.onclick = () => selectPatient(idx);
+
+                let pulseIconHtml = '';
+                if (pat.pulse) {
+                    pulseIconHtml = `<svg class="patient-pulse-wave" viewBox="0 0 40 20">
+                        <path d="M0 10 L15 10 L18 3 L22 17 L25 10 L40 10" fill="none" stroke="var(--mint)" stroke-width="2" stroke-linecap="round"/>
+                    </svg>`;
+                } else {
+                    pulseIconHtml = '<i class="fas fa-heart-pulse" style="color: var(--text-muted); opacity: 0.5;"></i>';
+                }
+
+                row.innerHTML = `
+                    <div class="patient-info">
+                        <div class="patient-avatar">
+                            <img src="${pat.avatar}" alt="${pat.name}">
+                        </div>
+                        <div class="patient-details">
+                            <span class="patient-name">${pat.name}</span>
+                            <span class="patient-meta">${pat.age} yrs | ${pat.status === 'CRITICAL' ? 'CRITICAL' : 'STABLE'}</span>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap: 10px;">
+                        ${pulseIconHtml}
+                        <span class="patient-status ${pat.status === 'CRITICAL' ? 'status-critical' : 'status-stable'}">${pat.status}</span>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function selectPatient(idx) {
+            activePatientIndex = idx;
+            renderPatientsList();
+
+            const pat = patientsData[idx];
+            
+            // Update Protocol fields
+            document.getElementById('protocol-patient-id').innerText = `PATIENT ID: ${pat.id}`;
+            document.getElementById('protocol-kin').innerText = pat.kin;
+            document.getElementById('protocol-blood').innerText = pat.blood;
+            document.getElementById('protocol-allergies').innerText = pat.allergies;
+
+            // Trigger minor log trace
+            addPatientLog(`Switched diagnostic sweep to node ${pat.name}`, 'white');
+            
+            // Adjust ECG speed slightly based on state
+            if (pat.status === 'CRITICAL') {
+                ecgBPM = 104;
+                document.getElementById('ecg-bpm-readout').innerText = '104 BPM';
+                document.getElementById('ecg-bpm-readout').style.color = 'var(--danger-red)';
+            } else {
+                ecgBPM = 72;
+                document.getElementById('ecg-bpm-readout').innerText = '72 BPM';
+                document.getElementById('ecg-bpm-readout').style.color = 'var(--mint)';
+            }
+        }
+
+        function renderLogsList() {
+            const container = document.getElementById('patient-logs-container');
+            if (!container) return;
+
+            container.innerHTML = '';
+            logsData.forEach(log => {
+                const row = document.createElement('div');
+                row.className = 'log-row';
+                row.innerHTML = `
+                    <span class="log-time">${log.time}</span>
+                    <span class="log-text">${log.text}</span>
+                    <span class="log-status ${log.status}">${log.val}</span>
+                `;
+                container.appendChild(row);
+            });
+            container.scrollTop = 0; // scroll to top
+        }
+
+        function addPatientLog(text, statusColor = 'white', val = 'OK') {
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0];
+            logsData.unshift({ time: timeStr, text: text, val: val, status: statusColor });
+            if (logsData.length > 10) logsData.pop();
+            renderLogsList();
+        }
+
+        // --- Simulated background logs update ---
+        setInterval(() => {
+            if (!autoBroadcastEnabled) return; // Skip logs if auto broadcasting is suspended
+
+            const randomEvents = [
+                { text: 'Heart rate telemetry synchronized', val: `${ecgBPM} BPM`, color: 'green' },
+                { text: 'Oxygen saturation calibrated', val: '98%', color: 'green' },
+                { text: 'System security keys verified', val: '✔ SECURE', color: 'green' },
+                { text: 'GPS network beacon pinged', val: '5ms', color: 'white' },
+                { text: 'Ambulance AMB-7429 waypoint update', val: 'ETA 3.8m', color: 'white' }
+            ];
+
+            const event = randomEvents[Math.floor(Math.random() * randomEvents.length)];
+            addPatientLog(event.text, event.color, event.val);
+
+            // Jitter vitals displays slightly
+            const spo2 = 97 + Math.floor(Math.random() * 3);
+            const temp = (36.5 + Math.random() * 0.4).toFixed(1);
+            document.getElementById('vital-spo2').innerText = `${spo2}%`;
+            document.getElementById('vital-temp').innerText = `${temp}°C`;
+
+        }, 15000); // every 15 seconds
+
+        // --- Add Patient Modal ---
+        function toggleAddPatientModal(show) {
+            const modal = document.getElementById('add-patient-modal');
+            if (show) modal.classList.add('active');
+            else modal.classList.remove('active');
+        }
+
+        function submitNewPatient(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-patient-name').value;
+            const age = document.getElementById('new-patient-age').value;
+            const status = document.getElementById('new-patient-status').value;
+            const kin = document.getElementById('new-patient-kin').value || 'Unknown';
+            const blood = document.getElementById('new-patient-blood').value || 'O-';
+            const allergies = document.getElementById('new-patient-allergies').value || 'None';
+            const id = '#' + Math.floor(1000 + Math.random() * 9000);
+
+            // Use nice avatar placeholder
+            const avatar = `https://images.unsplash.com/photo-${Math.random() > 0.5 ? '1535713875002-d1d0cf377fde' : '1580489944761-15a19d654956'}?auto=format&fit=crop&w=80&h=80&q=80`;
+
+            patientsData.unshift({
+                id, name, age: parseInt(age), status, avatar, pulse: status === 'CRITICAL', kin, blood, allergies
+            });
+
+            renderPatientsList();
+            selectPatient(0);
+            toggleAddPatientModal(false);
+            
+            // Reset form
+            e.target.reset();
+
+            addPatientLog(`Added new active patient ${name} to telemetry`, 'green', 'ADDED');
+        }
+
+        // --- Protocol confirmation actions ---
+        function handleProtocolConfirm() {
+            // Trigger emergency console warning
+            document.getElementById('sos-screen-flash').classList.add('triggered');
+            document.getElementById('sos-badge-state').innerText = 'EMERGENCY TRANSMITTING';
+            document.getElementById('sos-badge-state').style.background = 'var(--danger-red)';
+            document.getElementById('sos-badge-state').style.color = '#fff';
+            
+            ecgBPM = 135;
+            document.getElementById('ecg-bpm-readout').innerText = '135 BPM';
+            document.getElementById('ecg-bpm-readout').style.color = 'var(--danger-red)';
+
+            addPatientLog('EMERGENCY BROADCAST INITIATED!', 'red', 'STAT');
+            alert('SOS emergency beacon sent to Dubai central networks! Paramedics dispatch routing updated.');
+        }
+
+        function handleProtocolCancel() {
+            // Dismiss warning flash
+            document.getElementById('sos-screen-flash').classList.remove('triggered');
+            document.getElementById('sos-badge-state').innerText = 'LIVE SOS SIGNAL';
+            document.getElementById('sos-badge-state').style.background = '';
+            document.getElementById('sos-badge-state').style.color = '';
+
+            const pat = patientsData[activePatientIndex];
+            selectPatient(activePatientIndex);
+
+            addPatientLog('SOS broadcast dismissed.', 'white', 'OK');
+            alert('SOS protocol broadcast cancelled.');
+        }
+
+        // --- Dropdown console mode switches ---
+        function switchConsoleMode(val) {
+            if (val === 'donor') {
+                window.location.href = 'donor-dashboard.html';
+            } else if (val === 'service') {
+                window.location.href = 'registry-dashboard.html';
+            } else if (val === 'emergency') {
+                window.location.href = 'dashboard.html';
+            }
+        }
+
+        function selectConsoleMode(val, label, e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            const activeEl = document.getElementById('active-console-mode');
+            if (activeEl) activeEl.innerText = label;
+            closeAllDropdowns();
+            
+            if (val === 'donor') {
+                window.location.href = 'donor-dashboard.html';
+            } else if (val === 'service') {
+                window.location.href = 'registry-dashboard.html';
+            } else if (val === 'emergency') {
+                window.location.href = 'dashboard.html';
+            }
+        }
+
+        // --- Hybrid Navigation Handler ---
+        function handleSidebarClick(tabName, pageFile, el) {
+            const pathName = window.location.pathname;
+            const fileName = pathName.substring(pathName.lastIndexOf('/') + 1);
+            
+            // Check if we are already on the target file
+            if (fileName === pageFile || (fileName === '' && pageFile === 'dashboard.html') || (fileName === 'index.html' && pageFile === 'dashboard.html')) {
+                switchSidebarTab(tabName, el);
+            } else {
+                window.location.href = pageFile;
+            }
+        }
+
+        // --- Dropdown popover menu toggling ---
+        function toggleDropdown(id, e) {
+            e.stopPropagation();
+            const dropdown = document.getElementById(id);
+            const isActive = dropdown.classList.contains('active');
+
+            closeAllDropdowns();
+
+            if (!isActive) {
+                dropdown.classList.add('active');
+                dropdown.style.display = 'block';
+            }
+        }
+
+        function closeAllDropdowns() {
+            document.querySelectorAll('.dropdown-menu-popover').forEach(d => {
+                d.classList.remove('active');
+                d.style.display = 'none';
+            });
+        }
+
+        window.addEventListener('click', () => {
+            closeAllDropdowns();
+        });
+
+        function clearNotifications(e) {
+            e.stopPropagation();
+            document.getElementById('header-notif-badge').style.display = 'none';
+            document.querySelectorAll('.dropdown-header .badge').forEach(b => b.innerText = '0 New');
+            document.querySelectorAll('.dropdown-item').forEach(item => item.classList.remove('active'));
+            addPatientLog('Cleared notification alerts', 'white', 'OK');
+            closeAllDropdowns();
+        }
+
+        // --- Settings Options Controllers ---
+        let audioEnabled = true;
+        let autoBroadcastEnabled = true;
+
+        function toggleThemeSetting(btn, e) {
+            e.stopPropagation();
+            document.body.classList.toggle('light-mode');
+            const isLight = document.body.classList.contains('light-mode');
+            btn.innerText = isLight ? 'Light' : 'Dark';
+            btn.classList.toggle('active', !isLight);
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+            if (audioEnabled) playMetronomeTick(); // sound click feedback
+        }
+
+        function toggleLanguageSetting(btn, e) {
+            e.stopPropagation();
+            const currentLang = localStorage.getItem('lang') || 'en';
+            const nextLang = currentLang === 'en' ? 'ar' : 'en';
+            btn.innerText = nextLang.toUpperCase();
+            btn.classList.toggle('active', nextLang === 'ar');
+            localStorage.setItem('lang', nextLang);
+            if (typeof window.translateTextContent === 'function') {
+                window.translateTextContent(nextLang);
+            }
+            if (audioEnabled) playMetronomeTick();
+        }
+
+        function toggleAudioSetting(btn, e) {
+            e.stopPropagation();
+            audioEnabled = !audioEnabled;
+            btn.innerText = audioEnabled ? 'On' : 'Off';
+            btn.classList.toggle('active', audioEnabled);
+            localStorage.setItem('audio_metronome', audioEnabled ? 'on' : 'off');
+        }
+
+        function toggleAutoBroadcastSetting(btn, e) {
+            e.stopPropagation();
+            autoBroadcastEnabled = !autoBroadcastEnabled;
+            btn.innerText = autoBroadcastEnabled ? 'On' : 'Off';
+            btn.classList.toggle('active', autoBroadcastEnabled);
+            localStorage.setItem('auto_broadcasting', autoBroadcastEnabled ? 'on' : 'off');
+
+            // Update UI status indicators
+            const linkDot = document.getElementById('status-link-dot');
+            const linkText = document.getElementById('status-link-text');
+            if (linkDot && linkText) {
+                if (autoBroadcastEnabled) {
+                    linkDot.className = 'status-dot green';
+                    linkDot.style.background = '';
+                    linkDot.style.boxShadow = '';
+                    linkText.innerText = 'Encrypted Link Active';
+                } else {
+                    linkDot.className = 'status-dot';
+                    linkDot.style.background = '#64748b'; // slate grey
+                    linkDot.style.boxShadow = 'none';
+                    linkText.innerText = 'Encrypted Link Suspended';
+                }
+            }
+        }
+
+        // --- Multi-View Tab Switching (SPA) ---
+        let activeTab = 'overview';
+        let bigMapInstance = null;
+        let bigAmbulanceMarker = null;
+
+        function switchSidebarTab(tabName, el) {
+            document.querySelectorAll('.sidebar-menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            el.classList.add('active');
+
+            // Hide all views
+            document.getElementById('view-overview').style.display = 'none';
+            document.getElementById('view-vitals').style.display = 'none';
+            document.getElementById('view-sos').style.display = 'none';
+            document.getElementById('view-logs').style.display = 'none';
+
+            // Show active view
+            activeTab = tabName;
+            if (tabName === 'overview') {
+                document.getElementById('view-overview').style.display = 'grid';
+                if (mapInstance) mapInstance.invalidateSize();
+            } else if (tabName === 'vitals') {
+                document.getElementById('view-vitals').style.display = 'flex';
+                initVitalsChannelStream();
+            } else if (tabName === 'sos') {
+                document.getElementById('view-sos').style.display = 'grid';
+                initializeSosBigMap();
+            } else if (tabName === 'logs') {
+                document.getElementById('view-logs').style.display = 'flex';
+                populateVitalsLogsTable();
+            }
+        }
+
+        // --- Detailed Vitals View Multi-Channel Canvas Streams ---
+        let vitalsAnimId = null;
+        let vitalsTime = 0;
+
+        function initVitalsChannelStream() {
+            if (vitalsAnimId) cancelAnimationFrame(vitalsAnimId);
+            
+            const ecgCanvas = document.getElementById('vitals-ecg-canvas');
+            const spo2Canvas = document.getElementById('vitals-spo2-canvas');
+            const respCanvas = document.getElementById('vitals-resp-canvas');
+            if (!ecgCanvas || !spo2Canvas || !respCanvas) return;
+
+            ecgCanvas.width = ecgCanvas.offsetWidth;
+            ecgCanvas.height = ecgCanvas.offsetHeight;
+            spo2Canvas.width = spo2Canvas.offsetWidth;
+            spo2Canvas.height = spo2Canvas.offsetHeight;
+            respCanvas.width = respCanvas.offsetWidth;
+            respCanvas.height = respCanvas.offsetHeight;
+
+            const pat = patientsData[activePatientIndex];
+            document.getElementById('vitals-patient-readout').innerText = `${pat.name} | ${pat.age} yrs | ${pat.status}`;
+
+            // Sync diagnostics HUD
+            document.getElementById('hud-vitals-hr').innerText = `${ecgBPM} BPM`;
+            document.getElementById('hud-vitals-hr').style.color = pat.status === 'CRITICAL' ? 'var(--danger-red)' : 'var(--mint)';
+            document.getElementById('hud-vitals-spo2').innerText = document.getElementById('vital-spo2').innerText;
+            document.getElementById('hud-vitals-temp').innerText = document.getElementById('vital-temp').innerText;
+            document.getElementById('hud-vitals-nibp').innerText = document.getElementById('vital-nibp').innerText;
+            document.getElementById('vitals-stress-slider').value = ecgBPM;
+            document.getElementById('vitals-slider-val').innerText = `${ecgBPM} BPM`;
+
+            vitalsTime = 0;
+            drawVitalsChannelsFrame();
+        }
+
+        function drawVitalsChannelsFrame() {
+            if (activeTab !== 'vitals') return;
+
+            const ecgCanvas = document.getElementById('vitals-ecg-canvas');
+            const spo2Canvas = document.getElementById('vitals-spo2-canvas');
+            const respCanvas = document.getElementById('vitals-resp-canvas');
+            if (!ecgCanvas) return;
+
+            const ecgCtx = ecgCanvas.getContext('2d');
+            const spo2Ctx = spo2Canvas.getContext('2d');
+            const respCtx = respCanvas.getContext('2d');
+
+            const W = ecgCanvas.width;
+            const H = ecgCanvas.height;
+            const centerY = H / 2;
+
+            // Clear canvases slightly to create trail fading
+            ecgCtx.fillStyle = 'rgba(11, 15, 20, 0.2)';
+            ecgCtx.fillRect(0, 0, W, H);
+            spo2Ctx.fillStyle = 'rgba(11, 15, 20, 0.2)';
+            spo2Ctx.fillRect(0, 0, W, H);
+            respCtx.fillStyle = 'rgba(11, 15, 20, 0.2)';
+            respCtx.fillRect(0, 0, W, H);
+
+            // Draw grids
+            [ecgCtx, spo2Ctx, respCtx].forEach(ctx => {
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+                ctx.lineWidth = 0.5;
+                ctx.beginPath();
+                for (let x = 0; x < W; x += 20) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+                for (let y = 0; y < H; y += 20) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+                ctx.stroke();
+            });
+
+            // ECG wave
+            ecgCtx.strokeStyle = '#00C8FF';
+            ecgCtx.lineWidth = 2;
+            ecgCtx.shadowColor = 'rgba(0,200,255,0.4)';
+            ecgCtx.shadowBlur = 6;
+            ecgCtx.beginPath();
+
+            vitalsTime += 2;
+            for (let x = 0; x < W; x++) {
+                const y = getEcgYValue(vitalsTime + x); // reuse existing high-fidelity wave math
+                if (x === 0) ecgCtx.moveTo(x, y);
+                else ecgCtx.lineTo(x, y);
+            }
+            ecgCtx.stroke();
+
+            // SpO2 wave (sine wave dome-dip combination)
+            spo2Ctx.strokeStyle = '#66F2C1';
+            spo2Ctx.lineWidth = 2;
+            spo2Ctx.shadowColor = 'rgba(102,242,193,0.4)';
+            spo2Ctx.shadowBlur = 6;
+            spo2Ctx.beginPath();
+            for (let x = 0; x < W; x++) {
+                // Waveform: smooth rising edge, plateau dome, drop, small dicrotic notch
+                const period = (60 / ecgBPM) * 120;
+                const mod = (vitalsTime + x) % period;
+                let y = centerY;
+                if (mod < 40) {
+                    const t = mod / 40;
+                    y = centerY - Math.sin(t * Math.PI) * 15; // main pulse
+                } else if (mod >= 40 && mod < 65) {
+                    const t = (mod - 40) / 25;
+                    y = centerY - 5 + Math.sin(t * Math.PI) * 6; // notch reflection
+                }
+                if (x === 0) spo2Ctx.moveTo(x, y);
+                else spo2Ctx.lineTo(x, y);
+            }
+            spo2Ctx.stroke();
+
+            // Respiration wave (slow breathing cycle, sine wave at 16 RPM)
+            respCtx.strokeStyle = '#ffcc00';
+            respCtx.lineWidth = 2;
+            respCtx.shadowColor = 'rgba(255,204,0,0.4)';
+            respCtx.shadowBlur = 6;
+            respCtx.beginPath();
+            for (let x = 0; x < W; x++) {
+                const period = 400; // slow frequency
+                const mod = (vitalsTime + x) % period;
+                const t = mod / period;
+                const y = centerY - Math.sin(t * Math.PI * 2) * 16;
+                if (x === 0) respCtx.moveTo(x, y);
+                else respCtx.lineTo(x, y);
+            }
+            respCtx.stroke();
+
+            // Reset shadows
+            [ecgCtx, spo2Ctx, respCtx].forEach(ctx => ctx.shadowBlur = 0);
+
+            vitalsAnimId = requestAnimationFrame(drawVitalsChannelsFrame);
+        }
+
+        function simulateVitalsStress(val) {
+            ecgBPM = parseInt(val);
+            document.getElementById('vitals-slider-val').innerText = `${val} BPM`;
+            document.getElementById('hud-vitals-hr').innerText = `${val} BPM`;
+            
+            const pat = patientsData[activePatientIndex];
+            document.getElementById('hud-vitals-hr').style.color = val > 120 ? 'var(--danger-red)' : 'var(--mint)';
+            document.getElementById('ecg-bpm-readout').innerText = `${val} BPM`;
+            document.getElementById('ecg-bpm-readout').style.color = val > 120 ? 'var(--danger-red)' : 'var(--mint)';
+
+            if (val > 120) {
+                document.getElementById('sos-screen-flash').classList.add('triggered');
+                addPatientLog('CRITICAL ANOMALY: Tachycardia detected!', 'red', 'ALERT');
+            } else {
+                document.getElementById('sos-screen-flash').classList.remove('triggered');
+            }
+        }
+
+        // --- Detailed SOS Command View Map and Beacon holds ---
+        function initializeSosBigMap() {
+            if (bigMapInstance) {
+                bigMapInstance.invalidateSize();
+                return;
+            }
+
+            bigMapInstance = L.map('sos-big-map', {
+                zoomControl: false,
+                attributionControl: false
+            }).setView([25.2150, 55.2800], 13);
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                maxZoom: 20
+            }).addTo(bigMapInstance);
+
+            L.control.zoom({ position: 'topright' }).addTo(bigMapInstance);
+
+            // Add standard markers and line
+            const patientIcon = L.divIcon({
+                className: 'custom-patient-marker',
+                html: '<div class="patient-marker-core"></div>',
+                iconSize: [14, 14],
+                iconAnchor: [7, 7]
+            });
+
+            const hospitalIcon = L.divIcon({
+                className: 'custom-hospital-marker',
+                html: '<div class="hospital-marker-core"><i class="fas fa-hospital"></i></div>',
+                iconSize: [22, 22],
+                iconAnchor: [11, 11]
+            });
+
+            const ambulanceIcon = L.divIcon({
+                className: 'custom-ambulance-marker',
+                html: '<div class="ambulance-marker-core"><i class="fas fa-ambulance"></i></div>',
+                iconSize: [26, 26],
+                iconAnchor: [13, 13]
+            });
+
+            L.marker(userCoords, { icon: patientIcon }).addTo(bigMapInstance);
+            L.marker(hospitalCoords, { icon: hospitalIcon }).addTo(bigMapInstance);
+
+            L.polyline(routePoints, {
+                color: '#66F2C1', // mint green path
+                weight: 4,
+                opacity: 0.85,
+                dashArray: '6, 8'
+            }).addTo(bigMapInstance);
+
+            bigAmbulanceMarker = L.marker(hospitalCoords, { icon: ambulanceIcon }).addTo(bigMapInstance);
+            
+            // Link position anim together
+            setInterval(() => {
+                if (ambulanceMarker && bigAmbulanceMarker) {
+                    bigAmbulanceMarker.setLatLng(ambulanceMarker.getLatLng());
+                }
+            }, 60);
+        }
+
+        let sosHoldTimer = null;
+        let sosHoldPercent = 0;
+
+        function startSosHold(e) {
+            e.preventDefault();
+            const btn = document.getElementById('sos-hud-btn');
+            const status = document.getElementById('sos-hud-status');
+            if (btn.classList.contains('active')) return;
+
+            sosHoldPercent = 0;
+            btn.style.transform = 'scale(0.95)';
+            status.innerHTML = `<p style="color: var(--mint); margin: 0;"><i class="fas fa-satellite-dish fa-spin"></i> EMITTER CALIBRATION: <span id="sos-hold-pct">0</span>%</p>`;
+
+            sosHoldTimer = setInterval(() => {
+                sosHoldPercent += 5;
+                if (sosHoldPercent > 100) sosHoldPercent = 100;
+                document.getElementById('sos-hold-pct').innerText = sosHoldPercent;
+                
+                btn.style.background = `radial-gradient(circle, var(--danger-red) ${sosHoldPercent}%, #7f1d1d ${sosHoldPercent}%)`;
+
+                if (sosHoldPercent === 100) {
+                    clearInterval(sosHoldTimer);
+                    triggerSosBroadcast();
+                }
+            }, 80);
+        }
+
+        function cancelSosHold() {
+            const btn = document.getElementById('sos-hud-btn');
+            const status = document.getElementById('sos-hud-status');
+            if (btn.classList.contains('active')) return;
+
+            clearInterval(sosHoldTimer);
+            sosHoldPercent = 0;
+            btn.style.transform = 'scale(1)';
+            btn.style.background = '';
+            status.innerHTML = `<p style="color: var(--text-muted); margin: 0;"><i class="fas fa-circle-info"></i> Press and hold for 2s to activate</p>`;
+        }
+
+        function triggerSosBroadcast() {
+            const btn = document.getElementById('sos-hud-btn');
+            const status = document.getElementById('sos-hud-status');
+
+            btn.classList.add('active');
+            btn.innerHTML = '<i class="fas fa-circle-exclamation" style="font-size: 2.2rem; animation: pulseBeat 0.6s infinite alternate;"></i>';
+            btn.style.background = 'var(--danger-red)';
+            btn.style.boxShadow = '0 0 40px var(--danger-red)';
+
+            status.innerHTML = `<p style="color: var(--danger-red); font-weight:700; margin: 0;"><i class="fas fa-tower-broadcast fa-fade"></i> BROADCAST ACTIVE - EMITTING BEACON</p>`;
+
+            document.getElementById('sos-pulse-1').style.display = 'block';
+            document.getElementById('sos-pulse-2').style.display = 'block';
+
+            // play click sound
+            playMetronomeTick();
+
+            // Run Timeline checklist
+            setTimeout(() => { document.getElementById('sos-step-1').style.opacity = '1'; document.getElementById('sos-step-1').querySelector('.step-dot').style.background = 'var(--mint)'; }, 500);
+            setTimeout(() => { document.getElementById('sos-step-2').style.opacity = '1'; document.getElementById('sos-step-2').querySelector('.step-dot').style.background = 'var(--mint)'; }, 1500);
+            setTimeout(() => { document.getElementById('sos-step-3').style.opacity = '1'; document.getElementById('sos-step-3').querySelector('.step-dot').style.background = 'var(--mint)'; }, 2500);
+            setTimeout(() => { 
+                document.getElementById('sos-step-4').style.opacity = '1'; 
+                document.getElementById('sos-step-4').querySelector('.step-dot').style.background = 'var(--danger-red)'; 
+                startSosEtaCountdown();
+            }, 3500);
+
+            // Flash Screen
+            document.getElementById('sos-screen-flash').classList.add('triggered');
+            document.getElementById('sos-badge-state').innerText = 'EMERGENCY TRANSMITTING';
+            document.getElementById('sos-badge-state').style.background = 'var(--danger-red)';
+            
+            ecgBPM = 135;
+            document.getElementById('ecg-bpm-readout').innerText = '135 BPM';
+            document.getElementById('ecg-bpm-readout').style.color = 'var(--danger-red)';
+            addPatientLog('SOS SATELLITE BEACON TRANSMITTING!', 'red', 'STAT');
+        }
+
+        function startSosEtaCountdown() {
+            let totalSeconds = 252;
+            const etaLabel = document.getElementById('sos-step-eta');
+
+            const countdown = setInterval(() => {
+                totalSeconds--;
+                if (totalSeconds <= 0 || activeTab !== 'sos') {
+                    clearInterval(countdown);
+                    etaLabel.innerText = "Ambulance Unit Dispatch: ARRIVED";
+                    return;
+                }
+                const mins = Math.floor(totalSeconds / 60);
+                const secs = totalSeconds % 60;
+                etaLabel.innerText = `Ambulance Unit AMB-7429 ETA: ${mins}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // --- Detailed Patient Logs Table ---
+        function populateVitalsLogsTable() {
+            const tbody = document.getElementById('vitals-logs-table-body');
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+            logsData.forEach(log => {
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid rgba(255,255,255,0.03)';
+                
+                // categorize based on text
+                let category = 'VITALS';
+                if (log.text.includes('medication') || log.text.includes('Injected') || log.text.includes('patient')) category = 'MEDICATION';
+                else if (log.text.includes('Ambulance') || log.text.includes('waypoint') || log.text.includes('transport')) category = 'TRANSPORT';
+                else if (log.text.includes('security') || log.text.includes('System') || log.text.includes('log') || log.text.includes('notification') || log.text.includes('dropdown')) category = 'SYSTEM';
+
+                tr.innerHTML = `
+                    <td style="padding: 12px; font-family: monospace; color: var(--text-muted);">${log.time}</td>
+                    <td style="padding: 12px;"><span style="background: rgba(255,255,255,0.04); padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; color: var(--mint);">${category}</span></td>
+                    <td style="padding: 12px; color: #fff;">${log.text}</td>
+                    <td style="padding: 12px; text-align: right; font-weight: 700;" class="${log.status === 'green' ? 'status-stable' : (log.status === 'red' ? 'status-critical' : 'status-white')}">${log.val}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterLogsTable(query) {
+            query = query.toLowerCase().trim();
+            const rows = document.querySelectorAll('#vitals-logs-table-body tr');
+            rows.forEach(row => {
+                const text = row.cells[2].innerText.toLowerCase();
+                const category = row.cells[1].innerText.toLowerCase();
+                if (text.includes(query) || category.includes(query)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function submitNewManualLog(e) {
+            e.preventDefault();
+            const category = document.getElementById('manual-log-category').value;
+            const comment = document.getElementById('manual-log-text').value;
+            const passkey = document.getElementById('manual-log-passkey').value;
+
+            if (passkey !== '8291' && passkey !== '1234') {
+                alert('Invalid Security Passkey. Signature rejected.');
+                return;
+            }
+
+            addPatientLog(comment, 'green', 'LOGGED');
+            populateVitalsLogsTable();
+            alert('Ledger Block Synchronized: added log comments to patient file.');
+            e.target.reset();
+        }
+
+        function handleLogout() {
+            alert('Logging out secure node...');
+            window.location.href = 'index.html';
+        }
+
+        // --- Init scripts ---
+        window.addEventListener('DOMContentLoaded', () => {
+            // Load and apply Theme Mode
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+                const themeBtn = document.getElementById('setting-theme-btn');
+                if (themeBtn) {
+                    themeBtn.innerText = 'Light';
+                    themeBtn.classList.remove('active');
+                }
+            } else {
+                document.body.classList.remove('light-mode');
+                const themeBtn = document.getElementById('setting-theme-btn');
+                if (themeBtn) {
+                    themeBtn.innerText = 'Dark';
+                    themeBtn.classList.add('active');
+                }
+            }
+
+            // Load and apply Language Mode
+            const savedLang = localStorage.getItem('lang') || 'en';
+            const langBtn = document.getElementById('setting-lang-btn');
+            if (langBtn) {
+                langBtn.innerText = savedLang.toUpperCase();
+                langBtn.classList.toggle('active', savedLang === 'ar');
+            }
+            if (typeof window.translateTextContent === 'function') {
+                window.translateTextContent(savedLang);
+            }
+
+            // Load and apply Audio Metronome
+            const savedAudio = localStorage.getItem('audio_metronome');
+            const audioBtn = document.getElementById('setting-audio-btn');
+            if (savedAudio === 'off') {
+                audioEnabled = false;
+                if (audioBtn) {
+                    audioBtn.innerText = 'Off';
+                    audioBtn.classList.remove('active');
+                }
+            } else {
+                audioEnabled = true;
+                if (audioBtn) {
+                    audioBtn.innerText = 'On';
+                    audioBtn.classList.add('active');
+                }
+            }
+
+            // Load and apply Auto-Broadcasting
+            const savedBroadcast = localStorage.getItem('auto_broadcasting');
+            const broadcastBtn = document.getElementById('setting-broadcast-btn');
+            if (savedBroadcast === 'off') {
+                autoBroadcastEnabled = false;
+                if (broadcastBtn) {
+                    broadcastBtn.innerText = 'Off';
+                    broadcastBtn.classList.remove('active');
+                }
+                // Update UI status
+                const linkDot = document.getElementById('status-link-dot');
+                const linkText = document.getElementById('status-link-text');
+                if (linkDot && linkText) {
+                    linkDot.className = 'status-dot';
+                    linkDot.style.background = '#64748b'; // slate grey
+                    linkDot.style.boxShadow = 'none';
+                    linkText.innerText = 'Encrypted Link Suspended';
+                }
+            } else {
+                autoBroadcastEnabled = true;
+                if (broadcastBtn) {
+                    broadcastBtn.innerText = 'On';
+                    broadcastBtn.classList.add('active');
+                }
+                // Update UI status
+                const linkDot = document.getElementById('status-link-dot');
+                const linkText = document.getElementById('status-link-text');
+                if (linkDot && linkText) {
+                    linkDot.className = 'status-dot green';
+                    linkDot.style.background = '';
+                    linkDot.style.boxShadow = '';
+                    linkText.innerText = 'Encrypted Link Active';
+                }
+            }
+
+            // Determine active page view from filename
+            const pathName = window.location.pathname;
+            const fileName = pathName.substring(pathName.lastIndexOf('/') + 1);
+            
+            let defaultTab = 'overview';
+            if (fileName === 'dashboard-vitals.html') {
+                defaultTab = 'vitals';
+                document.getElementById('menu-vitals').classList.add('active');
+                const modeLabel = document.getElementById('active-console-mode');
+                if (modeLabel) modeLabel.innerText = 'Registry Center';
+            } else if (fileName === 'dashboard-sos.html') {
+                defaultTab = 'sos';
+                document.getElementById('menu-sos').classList.add('active');
+                const modeLabel = document.getElementById('active-console-mode');
+                if (modeLabel) modeLabel.innerText = 'Emergency Console';
+            } else if (fileName === 'dashboard-logs.html') {
+                defaultTab = 'logs';
+                document.getElementById('menu-logs').classList.add('active');
+                const modeLabel = document.getElementById('active-console-mode');
+                if (modeLabel) modeLabel.innerText = 'Emergency Console';
+            } else {
+                // dashboard.html
+                document.getElementById('menu-overview').classList.add('active');
+                const modeLabel = document.getElementById('active-console-mode');
+                if (modeLabel) modeLabel.innerText = 'Emergency Console';
+            }
+
+            initializeDashboardMap();
+            initECGStream();
+            
+            // Set initial state
+            renderPatientsList();
+            selectPatient(0);
+            renderLogsList();
+
+            // Run tab activation
+            switchSidebarTab(defaultTab, document.getElementById('menu-' + defaultTab));
+
+            // Set current time in footer
+            setInterval(() => {
+                const now = new Date();
+                document.getElementById('footer-time-display').innerText = now.toTimeString().split(' ')[0];
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
